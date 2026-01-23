@@ -89,63 +89,229 @@ public class JavaRuntimeService : IJavaRuntimeService
     /// </summary>
     public async Task<List<string>> DetectInstalledJavaAsync()
     {
-        var javas = new List<string>();
+        var javas = new HashSet<string>(); // Use HashSet to avoid duplicates
 
         try
         {
             _logger.LogInformation("Detecting installed Java versions...");
 
-            // Check common installation paths on Windows
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
-                var commonPaths = new[]
+                // 1. Check JAVA_HOME environment variable
+                var javaHome = Environment.GetEnvironmentVariable("JAVA_HOME");
+                if (!string.IsNullOrEmpty(javaHome))
                 {
+                    _logger.LogDebug("Checking JAVA_HOME: {Path}", javaHome);
+                    var javaExe = Path.Combine(javaHome, "bin", "java.exe");
+                    if (File.Exists(javaExe))
+                    {
+                        javas.Add(javaExe);
+                        _logger.LogInformation("Found Java from JAVA_HOME: {Path}", javaExe);
+                    }
+                }
+
+                // 2. Check common installation directories - with detailed logging
+                var commonBasePaths = new[]
+                {
+                    @"C:\Program Files\Java",
+                    @"C:\Program Files (x86)\Java",
+                    @"C:\Program Files\Eclipse Adoptium",
+                    @"C:\Program Files\Eclipse Foundation",
+                    @"C:\Program Files\AdoptOpenJDK",
+                    @"C:\Program Files\Microsoft",
+                    @"C:\Program Files\Zulu",
+                    @"C:\Program Files\BellSoft",
+                    @"C:\Program Files\Amazon Corretto",
+                    @"C:\Program Files\Temurin",
+                    @"C:\Program Files\Azul",
+                    @"C:\Program Files\Semeru",
                     Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Java"),
                     Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Java"),
                     Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA") ?? "", "Programs", "Eclipse Adoptium"),
-                    Path.Combine(Environment.GetEnvironmentVariable("ProgramData") ?? "", "Oracle", "Java"),
-                    Path.Combine(Environment.GetEnvironmentVariable("JAVA_HOME") ?? "", "bin")
+                    Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA") ?? "", "Microsoft", "OpenJDK"),
+                    Path.Combine(Environment.GetEnvironmentVariable("ProgramData") ?? "", "Oracle", "Java")
                 };
 
-                foreach (var basePath in commonPaths)
+                foreach (var basePath in commonBasePaths)
                 {
-                    if (string.IsNullOrEmpty(basePath) || !Directory.Exists(basePath))
+                    if (string.IsNullOrEmpty(basePath))
                         continue;
 
-                    // If it's a bin directory, check for java.exe directly
-                    if (basePath.EndsWith("bin"))
+                    _logger.LogDebug("Checking directory: {Path}", basePath);
+                    
+                    if (!Directory.Exists(basePath))
                     {
-                        var java = Path.Combine(basePath, "java.exe");
-                        if (File.Exists(java) && !javas.Contains(java))
-                        {
-                            javas.Add(java);
-                            _logger.LogDebug("Found Java: {Path}", java);
-                        }
+                        _logger.LogDebug("Directory does not exist: {Path}", basePath);
                         continue;
                     }
 
-                    // Otherwise search subdirectories
-                    foreach (var dir in Directory.GetDirectories(basePath))
+                    try
                     {
-                        var java = Path.Combine(dir, "bin", "java.exe");
-
-                        if (File.Exists(java) && !javas.Contains(java))
+                        // Search for Java in subdirectories (e.g., jdk-17, jdk-17.0.9, jre1.8.0_391)
+                        var subdirs = Directory.GetDirectories(basePath);
+                        _logger.LogDebug("Found {Count} subdirectories in {Path}", subdirs.Length, basePath);
+                        
+                        foreach (var dir in subdirs)
                         {
-                            javas.Add(java);
-                            _logger.LogDebug("Found Java: {Path}", java);
+                            var javaExe = Path.Combine(dir, "bin", "java.exe");
+                            _logger.LogDebug("Checking for java.exe at: {Path}", javaExe);
+                            
+                            if (File.Exists(javaExe))
+                            {
+                                javas.Add(javaExe);
+                                _logger.LogInformation("Found Java in directory: {Path}", javaExe);
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Error scanning directory: {Path}", basePath);
+                    }
+                }
+
+                // 3. Check Windows Registry for installed Java versions
+                await Task.Run(() =>
+                {
+                    try
+                    {
+                        _logger.LogDebug("Checking Windows Registry for Java installations...");
+                        
+                        var registryPaths = new[]
+                        {
+                            @"SOFTWARE\JavaSoft\Java Runtime Environment",
+                            @"SOFTWARE\JavaSoft\Java Development Kit",
+                            @"SOFTWARE\JavaSoft\JRE",
+                            @"SOFTWARE\JavaSoft\JDK",
+                            @"SOFTWARE\Eclipse Adoptium\JRE",
+                            @"SOFTWARE\Eclipse Adoptium\JDK",
+                            @"SOFTWARE\Eclipse Foundation\JDK",
+                            @"SOFTWARE\AdoptOpenJDK\JRE",
+                            @"SOFTWARE\AdoptOpenJDK\JDK",
+                            @"SOFTWARE\Azul Systems\Zulu",
+                            @"SOFTWARE\BellSoft\Liberica"
+                        };
+
+                        foreach (var regPath in registryPaths)
+                        {
+                            // Check both 64-bit and 32-bit registry
+                            foreach (var view in new[] { Microsoft.Win32.RegistryView.Registry64, Microsoft.Win32.RegistryView.Registry32 })
+                            {
+                                try
+                                {
+                                    using var baseKey = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, view);
+                                    using var key = baseKey.OpenSubKey(regPath);
+                                    
+                                    if (key != null)
+                                    {
+                                        _logger.LogDebug("Found registry key: {Path} ({View})", regPath, view);
+                                        
+                                        foreach (var versionKey in key.GetSubKeyNames())
+                                        {
+                                            using var verKey = key.OpenSubKey(versionKey);
+                                            var javaHomeReg = verKey?.GetValue("JavaHome") as string;
+                                            
+                                            if (!string.IsNullOrEmpty(javaHomeReg))
+                                            {
+                                                var javaExe = Path.Combine(javaHomeReg, "bin", "java.exe");
+                                                if (File.Exists(javaExe))
+                                                {
+                                                    javas.Add(javaExe);
+                                                    _logger.LogInformation("Found Java from registry ({View}): {Path}", view, javaExe);
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                catch (Exception ex)
+                                {
+                                    _logger.LogDebug(ex, "Failed to read registry path: {Path} ({View})", regPath, view);
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Error reading Java from registry");
+                    }
+                });
+
+                // 4. Check PATH environment variable
+                var pathEnv = Environment.GetEnvironmentVariable("PATH");
+                if (!string.IsNullOrEmpty(pathEnv))
+                {
+                    _logger.LogDebug("Checking PATH environment variable...");
+                    var paths = pathEnv.Split(';');
+                    foreach (var path in paths)
+                    {
+                        if (string.IsNullOrWhiteSpace(path))
+                            continue;
+
+                        var trimmedPath = path.Trim();
+                        var javaExe = Path.Combine(trimmedPath, "java.exe");
+                        
+                        if (File.Exists(javaExe))
+                        {
+                            javas.Add(javaExe);
+                            _logger.LogInformation("Found Java in PATH: {Path}", javaExe);
+                        }
+                    }
+                }
+
+                // 5. Additional check - scan all drives for Java installations (optional, can be slow)
+                // This is a fallback if nothing else works
+                if (javas.Count == 0)
+                {
+                    _logger.LogWarning("No Java found in common locations, checking all drives...");
+                    
+                    var drives = DriveInfo.GetDrives().Where(d => d.IsReady && d.DriveType == DriveType.Fixed);
+                    foreach (var drive in drives)
+                    {
+                        var programFilesPath = Path.Combine(drive.RootDirectory.FullName, "Program Files", "Java");
+                        if (Directory.Exists(programFilesPath))
+                        {
+                            _logger.LogDebug("Checking {Path}", programFilesPath);
+                            try
+                            {
+                                foreach (var dir in Directory.GetDirectories(programFilesPath))
+                                {
+                                    var javaExe = Path.Combine(dir, "bin", "java.exe");
+                                    if (File.Exists(javaExe))
+                                    {
+                                        javas.Add(javaExe);
+                                        _logger.LogInformation("Found Java on drive scan: {Path}", javaExe);
+                                    }
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                _logger.LogDebug(ex, "Error scanning drive path: {Path}", programFilesPath);
+                            }
                         }
                     }
                 }
             }
 
-            _logger.LogInformation("Detected {Count} Java installations", javas.Count);
+            _logger.LogInformation("Java detection completed. Found {Count} unique Java installations", javas.Count);
+            
+            if (javas.Count > 0)
+            {
+                _logger.LogInformation("Detected Java paths:");
+                foreach (var java in javas)
+                {
+                    _logger.LogInformation("  - {Path}", java);
+                }
+            }
+            else
+            {
+                _logger.LogWarning("No Java installations detected on this system!");
+            }
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error detecting installed Java");
         }
 
-        return javas;
+        return javas.ToList();
     }
 
     /// <summary>

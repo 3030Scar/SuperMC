@@ -456,7 +456,19 @@ public partial class GamesPageViewModel : ObservableObject
         try
         {
             _logger.LogInformation("Removing game with files: {Name}", game.Version.DisplayName);
-            await Task.Run(() => _core.RemoveGame(game, deleteFolder: true));
+            
+            // Get the folder path before removing from collection
+            var folderPath = game.Path.BasePath;
+            
+            // Remove from collection on UI thread (this also shows notification)
+            _core.RemoveGame(game, deleteFolder: false);
+            
+            // Delete files on background thread
+            if (Directory.Exists(folderPath))
+            {
+                await Task.Run(() => Directory.Delete(folderPath, true));
+                _logger.LogInformation("Deleted game folder: {Path}", folderPath);
+            }
         }
         catch (Exception ex)
         {

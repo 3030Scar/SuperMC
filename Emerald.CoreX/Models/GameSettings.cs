@@ -25,8 +25,10 @@ public partial class GameSettings : ObservableObject
     [ObservableProperty]
     private int _minimumRamMb;
 
+    // Note: DockName generates -Xdock:name which is macOS-only
+    // On Windows, this should be null to avoid JVM errors
     [ObservableProperty]
-    private string? _dockName = "Minecraft";
+    private string? _dockName = null;
 
     [ObservableProperty]
     private bool _isDemo;
@@ -88,7 +90,8 @@ public partial class GameSettings : ObservableObject
         {
             MaximumRamMb = _maximumRamMb,
             MinimumRamMb = _minimumRamMb,
-            DockName = _dockName,
+            // DockName (-Xdock:name) is macOS-only, don't set on Windows
+            DockName = OperatingSystem.IsMacOS() ? _dockName : null,
             IsDemo = _isDemo,
             ScreenWidth = _screenWidth,
             ScreenHeight = _screenHeight,
@@ -103,20 +106,22 @@ public partial class GameSettings : ObservableObject
         // Set custom Java path if specified
         if (!string.IsNullOrWhiteSpace(_customJavaPath) && File.Exists(_customJavaPath))
         {
-            opt.JavaPath = _customJavaPath;
+            // Prefer javaw.exe over java.exe for GUI applications (no console window)
+            var javaPath = _customJavaPath;
+            if (javaPath.EndsWith("java.exe", StringComparison.OrdinalIgnoreCase))
+            {
+                var javawPath = javaPath.Replace("java.exe", "javaw.exe");
+                if (File.Exists(javawPath))
+                {
+                    javaPath = javawPath;
+                }
+            }
+            opt.JavaPath = javaPath;
         }
         
-        // Build extra JVM arguments with language settings
-        var args = opt.ExtraJvmArguments?.ToList() ?? new List<MArgument>();
-        
-        // Add Chinese language support
-        args.Add(new MArgument("-Duser.language=zh"));
-        args.Add(new MArgument("-Duser.country=CN"));
-        
-        // Add user-defined JVM arguments
-        args.AddRange(JVMArgs.Where(arg => !string.IsNullOrWhiteSpace(arg)).Select(x => new MArgument(x)));
-        
-        opt.ExtraJvmArguments = args.ToArray();
+        // Note: ExtraJvmArguments are handled by CmlLib internally
+        // User-defined JVM arguments from JVMArgs collection can be added if needed
+        // but we avoid adding custom MArgument objects as they may not serialize correctly
         
         return opt;
     }

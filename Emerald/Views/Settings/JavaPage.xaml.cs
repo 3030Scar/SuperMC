@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Emerald.CoreX.Helpers;
+using Emerald.CoreX.Services;
 using Emerald.Helpers;
 using Emerald.Helpers.Settings.JSON;
 using Microsoft.UI.Xaml;
@@ -17,6 +19,7 @@ namespace Emerald.Views.Settings;
 public sealed partial class JavaPage : Page
 {
     private readonly Services.SettingsService SS;
+    private readonly IJavaRuntimeService _javaRuntimeService;
     
     public JavaSettings JavaSettings => SS.Settings.Minecraft.Java;
     
@@ -28,12 +31,14 @@ public sealed partial class JavaPage : Page
     public JavaPage()
     {
         SS = Ioc.Default.GetService<Services.SettingsService>();
+        _javaRuntimeService = Ioc.Default.GetService<IJavaRuntimeService>();
+        
         this.InitializeComponent();
         
         // Auto-detect on first load if no installations detected
         if (JavaSettings.DetectedInstallations.Count == 0)
         {
-            DetectJavaInstallations();
+            _ = DetectJavaInstallationsAsync();
         }
         
         UpdateNoJavaVisibility();
@@ -71,9 +76,9 @@ public sealed partial class JavaPage : Page
         }
     }
 
-    private void RefreshJava_Click(object sender, RoutedEventArgs e)
+    private async void RefreshJava_Click(object sender, RoutedEventArgs e)
     {
-        DetectJavaInstallations();
+        await DetectJavaInstallationsAsync();
         UpdateNoJavaVisibility();
     }
 
@@ -87,119 +92,48 @@ public sealed partial class JavaPage : Page
         }
     }
 
-    private void DetectJavaInstallations()
+    private async Task DetectJavaInstallationsAsync()
     {
-        JavaSettings.DetectedInstallations.Clear();
-
-        var searchPaths = new List<string>();
-
-        // Common Java installation locations on Windows
-        if (OperatingSystem.IsWindows())
+        try
         {
-            var programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-            var programFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
-            var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            Debug.WriteLine("Starting Java detection using JavaRuntimeService...");
             
-            searchPaths.AddRange(new[]
+            // Use the service for comprehensive detection
+            var detectedPaths = await _javaRuntimeService.DetectInstalledJavaAsync();
+            
+            Debug.WriteLine($"JavaRuntimeService detected {detectedPaths.Count} Java installations");
+            
+            JavaSettings.DetectedInstallations.Clear();
+            
+            foreach (var javaPath in detectedPaths)
             {
-                Path.Combine(programFiles, "Java"),
-                Path.Combine(programFiles, "Eclipse Adoptium"),
-                Path.Combine(programFiles, "Eclipse Foundation"),
-                Path.Combine(programFiles, "AdoptOpenJDK"),
-                Path.Combine(programFiles, "Zulu"),
-                Path.Combine(programFiles, "Microsoft"),
-                Path.Combine(programFilesX86, "Java"),
-                Path.Combine(localAppData, "Programs", "Eclipse Adoptium"),
-            });
-
-            // Also check JAVA_HOME
-            var javaHome = Environment.GetEnvironmentVariable("JAVA_HOME");
-            if (!string.IsNullOrEmpty(javaHome) && Directory.Exists(javaHome))
-            {
-                searchPaths.Add(javaHome);
-            }
-        }
-
-        foreach (var basePath in searchPaths.Where(Directory.Exists))
-        {
-            try
-            {
-                SearchForJava(basePath);
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"Error searching {basePath}: {ex.Message}");
-            }
-        }
-
-        // Sort by version (newest first)
-        var sorted = JavaSettings.DetectedInstallations
-            .OrderByDescending(j => j.Version)
-            .ThenByDescending(j => j.Is64Bit)
-            .ToList();
-        
-        JavaSettings.DetectedInstallations.Clear();
-        foreach (var java in sorted)
-        {
-            JavaSettings.DetectedInstallations.Add(java);
-        }
-    }
-
-    private void SearchForJava(string basePath)
-    {
-        // Look for java.exe or javaw.exe in bin directories
-        var javaPaths = new[] { "bin\\java.exe", "bin\\javaw.exe" };
-
-        // Search immediate subdirectories (like jdk-17, jre1.8.0_xxx, etc.)
-        foreach (var dir in Directory.GetDirectories(basePath))
-        {
-            foreach (var javaRelPath in javaPaths)
-            {
-                var fullPath = Path.Combine(dir, javaRelPath);
-                if (File.Exists(fullPath))
-                {
-                    var installation = GetJavaInfo(fullPath);
-                    if (installation != null && !JavaSettings.DetectedInstallations.Any(j => j.Path == installation.Path))
-                    {
-                        JavaSettings.DetectedInstallations.Add(installation);
-                    }
-                }
-            }
-
-            // Also check nested directories (like Eclipse Adoptium\jdk-17.0.x-hotspot\bin)
-            try
-            {
-                foreach (var subDir in Directory.GetDirectories(dir))
-                {
-                    foreach (var javaRelPath in javaPaths)
-                    {
-                        var fullPath = Path.Combine(subDir, javaRelPath);
-                        if (File.Exists(fullPath))
-                        {
-                            var installation = GetJavaInfo(fullPath);
-                            if (installation != null && !JavaSettings.DetectedInstallations.Any(j => j.Path == installation.Path))
-                            {
-                                JavaSettings.DetectedInstallations.Add(installation);
-                            }
-                        }
-                    }
-                }
-            }
-            catch { /* Ignore permission errors */ }
-        }
-
-        // Also check the basePath itself if it has bin/java
-        foreach (var javaRelPath in javaPaths)
-        {
-            var fullPath = Path.Combine(basePath, javaRelPath);
-            if (File.Exists(fullPath))
-            {
-                var installation = GetJavaInfo(fullPath);
-                if (installation != null && !JavaSettings.DetectedInstallations.Any(j => j.Path == installation.Path))
+                Debug.WriteLine($"Processing detected Java: {javaPath}");
+                
+                var installation = GetJavaInfo(javaPath);
+                if (installation != null)
                 {
                     JavaSettings.DetectedInstallations.Add(installation);
+                    Debug.WriteLine($"Added Java {installation.Version} from {javaPath}");
                 }
             }
+
+            // Sort by version (newest first)
+            var sorted = JavaSettings.DetectedInstallations
+                .OrderByDescending(j => j.Version)
+                .ThenByDescending(j => j.Is64Bit)
+                .ToList();
+            
+            JavaSettings.DetectedInstallations.Clear();
+            foreach (var java in sorted)
+            {
+                JavaSettings.DetectedInstallations.Add(java);
+            }
+            
+            Debug.WriteLine($"Final count: {JavaSettings.DetectedInstallations.Count} Java installations");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Error in DetectJavaInstallationsAsync: {ex}");
         }
     }
 

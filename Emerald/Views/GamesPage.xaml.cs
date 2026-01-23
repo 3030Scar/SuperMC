@@ -187,4 +187,20 @@ public sealed partial class GamesPage : Page
         // TODO: Implement navigation to Accounts page
         // This would require access to the main navigation service
     }
+
+    private void RemoveGame_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuFlyoutItem item && item.Tag is Game game)
+        {
+            ViewModel.RemoveGameCommand.Execute(game);
+        }
+    }
+
+    private async void RemoveGameWithFiles_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuFlyoutItem item && item.Tag is Game game)
+        {
+            await ViewModel.RemoveGameWithFilesCommand.ExecuteAsync(game);
+        }
+    }
 }
