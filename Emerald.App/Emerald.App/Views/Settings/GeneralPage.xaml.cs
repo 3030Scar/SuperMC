@@ -4,7 +4,10 @@ using Emerald.WinUI.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System;
+using System.IO;
+using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage.Pickers;
+using Windows.System;
 using SS = Emerald.WinUI.Helpers.Settings.SettingsSystem;
 
 namespace Emerald.WinUI.Views.Settings
@@ -58,6 +61,44 @@ namespace Emerald.WinUI.Views.Settings
                 }
             }
             Start();
+        }
+
+        private async void btnOpenFolder_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var path = SS.Settings.Minecraft.Path;
+                
+                // Ensure directory exists
+                if (!Directory.Exists(path))
+                {
+                    Directory.CreateDirectory(path);
+                }
+
+                // Open folder in file explorer
+                var folder = await Windows.Storage.StorageFolder.GetFolderFromPathAsync(path);
+                await Launcher.LaunchFolderAsync(folder);
+            }
+            catch (Exception ex)
+            {
+                await MessageBox.Show("Error".Localize(), $"Failed to open folder: {ex.Message}", MessageBoxButtons.Ok);
+            }
+        }
+
+        private void btnCopyPath_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var path = SS.Settings.Minecraft.Path;
+                var dataPackage = new DataPackage();
+                dataPackage.SetText(path);
+                Clipboard.SetContent(dataPackage);
+            }
+            catch (Exception ex)
+            {
+                // Log error silently
+                System.Diagnostics.Debug.WriteLine($"Failed to copy path: {ex.Message}");
+            }
         }
 
         private void btnRamPlus_Click(object sender, RoutedEventArgs e) =>

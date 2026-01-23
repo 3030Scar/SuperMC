@@ -43,7 +43,14 @@ public class AccountService : IAccountService
         {
             _logger.LogInformation("Initializing AccountService with client ID: {ClientId}", clientId);
 
-            // Initialize MSAL application
+            // Skip Microsoft login initialization if using dummy client ID (offline-only mode)
+            if (string.IsNullOrWhiteSpace(clientId) || clientId == "dummy-client-id")
+            {
+                _logger.LogInformation("AccountService initialized in offline-only mode (no Microsoft login support)");
+                return;
+            }
+
+            // Initialize MSAL application for Microsoft login
             _msalApp = await MsalClientHelper.BuildApplicationWithCache(clientId);
 
             // Initialize login handler with MSAL OAuth provider
@@ -53,12 +60,12 @@ public class AccountService : IAccountService
                 .WithAccountManager(new InMemoryXboxGameAccountManager(JEGameAccount.FromSessionStorage))
                 .Build();
 
-            _logger.LogInformation("AccountService initialized successfully");
+            _logger.LogInformation("AccountService initialized successfully with Microsoft login support");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to initialize AccountService");
-            throw;
+            _logger.LogError(ex, "Failed to initialize AccountService with Microsoft login, but offline accounts will still work");
+            // Don't throw - allow the app to continue with offline-only support
         }
     }
 
@@ -68,42 +75,50 @@ public class AccountService : IAccountService
         {
             _logger.LogInformation("Loading all accounts");
 
-            if (_loginHandler == null)
-            {
-                _logger.LogWarning("LoginHandler not initialized. Call InitializeAsync first.");
-                return;
-            }
-
             // Clear current accounts
             _accounts.Clear();
 
-            // Load stored offline accounts
+            // ALWAYS load stored offline accounts (no LoginHandler needed)
             var storedAccounts = _settingsService.Get<List<EAccount>>(ACCOUNTS_SETTINGS_KEY, new List<EAccount>());
-            _logger.LogInformation("Found {Count} stored accounts", storedAccounts.Count);
+            _logger.LogInformation("Found {Count} stored accounts in settings", storedAccounts.Count);
 
-            // Get online accounts from MSAL
-            var onlineAccounts = _loginHandler.AccountManager.GetAccounts().Select(x => x as JEGameAccount);
-            _logger.LogInformation("Found {Count} online accounts", onlineAccounts.Count());
+            // Add all offline accounts
+            var offlineAccounts = storedAccounts.Where(acc => acc.Type == AccountType.Offline).ToList();
+            _accounts.AddRange(offlineAccounts);
+            _logger.LogInformation("Loaded {Count} offline accounts", offlineAccounts.Count);
 
-            _accounts.AddRange(storedAccounts.Where(acc => acc.Type == AccountType.Offline));
-
-
-            // Add any new online accounts that aren't in storage
-            foreach (var onlineAccount in onlineAccounts)
+            // Only load Microsoft accounts if LoginHandler is initialized
+            if (_loginHandler != null)
             {
-                if (!_accounts.Any(acc => acc.UniqueId == onlineAccount.Identifier && acc.Type == AccountType.Microsoft))
+                try
                 {
-                    var newAccount = new EAccount(onlineAccount.Profile?.Username, AccountType.Microsoft, onlineAccount.Profile?.UUID, onlineAccount.Identifier);
-                    newAccount.LastUsed = onlineAccount.LastAccess;
+                    // Get online accounts from MSAL
+                    var onlineAccounts = _loginHandler.AccountManager.GetAccounts().Select(x => x as JEGameAccount);
+                    _logger.LogInformation("Found {Count} online accounts from MSAL", onlineAccounts.Count());
 
-                    _accounts.Add(newAccount);
+                    // Add any new online accounts that aren't in storage
+                    foreach (var onlineAccount in onlineAccounts)
+                    {
+                        if (!_accounts.Any(acc => acc.UniqueId == onlineAccount.Identifier && acc.Type == AccountType.Microsoft))
+                        {
+                            var newAccount = new EAccount(onlineAccount.Profile?.Username, AccountType.Microsoft, onlineAccount.Profile?.UUID, onlineAccount.Identifier);
+                            newAccount.LastUsed = onlineAccount.LastAccess;
 
-                    _logger.LogInformation("Added new Microsoft account: {Identifier}", onlineAccount.Identifier);
+                            _accounts.Add(newAccount);
+
+                            _logger.LogInformation("Added new Microsoft account: {Identifier}", onlineAccount.Identifier);
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to load Microsoft accounts, but offline accounts are still available");
                 }
             }
-
-            // Save updated accounts to storage
-             SaveAccounts();
+            else
+            {
+                _logger.LogInformation("LoginHandler not initialized. Only offline accounts are available.");
+            }
 
             _logger.LogInformation("Successfully loaded {Count} total accounts", _accounts.Count);
         }
@@ -214,8 +229,15 @@ public class AccountService : IAccountService
 
             if (account.Type == AccountType.Offline)
             {
-                session = MSession.CreateOfflineSession(account.Name);
-                _logger.LogInformation("Created offline session for: {Name}", account.Name);
+                // Use the account's saved UUID instead of generating a new one
+                var uuid = account.UUID;
+                if (string.IsNullOrWhiteSpace(uuid))
+                {
+                    uuid = Guid.NewGuid().ToString("N");
+                    account.UUID = uuid;
+                }
+                session = new MSession(account.Name, "access_token", uuid);
+                _logger.LogInformation("Created offline session for: {Name} with UUID: {UUID}", account.Name, uuid);
             }
             else if (account.Type == AccountType.Microsoft)
             {

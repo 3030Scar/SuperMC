@@ -50,31 +50,50 @@ public partial class Core(ILogger<Core> _logger, INotificationService _notify, I
             Directory.CreateDirectory(gamesFolder);
         }
 
-        SavedgamesWithPaths = settingsService.Get<SavedGameCollection[]>(SettingsKeys.SavedGames, [], true);
+        try
+        {
+            SavedgamesWithPaths = settingsService.Get<SavedGameCollection[]>(SettingsKeys.SavedGames, [], true);
+            _logger.LogInformation("Loaded SavedGamesWithPaths: {Count} collections", SavedgamesWithPaths.Length);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to load saved games from settings, starting fresh");
+            SavedgamesWithPaths = [];
+        }
 
         var collection = SavedgamesWithPaths.FirstOrDefault(x => x.BasePath == BasePath.BasePath);
         if (collection == null)
         {
-            _logger.LogInformation("Saved games paths does not contain any games");
+            _logger.LogInformation("Saved games paths does not contain any games for path: {Path}", BasePath.BasePath);
             return;
         }
 
+        Games.Clear();
         foreach (var sg in collection.Games)
         {
             try
             {
+                // Ensure DisplayName is set - if empty, use BasedOn + Type as fallback
+                if (string.IsNullOrWhiteSpace(sg.Version.DisplayName))
+                {
+                    sg.Version.DisplayName = $"{sg.Version.BasedOn} ({sg.Version.Type})";
+                    _logger.LogDebug("Set DisplayName for game: {DisplayName}", sg.Version.DisplayName);
+                }
+                
                 var game = Game.FromTuple((sg.Path, sg.Version, sg.GameOptions));
                 Games.Add(game);
+                _logger.LogDebug("Loaded game: {Name} from {Path}", sg.Version.DisplayName, sg.Path);
             }
             catch (Exception ex)
             {
-                _logger.LogWarning("Failed to load game from {dir}: {ex}", sg.Path, ex.Message);
+                _logger.LogWarning(ex, "Failed to load game from {dir}", sg.Path);
                 _notify.Error("FailedToLoadGame", $"Failed to load game from {sg.Path}", ex: ex);
             }
         }
 
-        _logger.LogInformation("Loaded {count} games from", Games.Count);
+        _logger.LogInformation("Loaded {count} games from {path}", Games.Count, BasePath.BasePath);
     }
+    
     public void SaveGames()
     {
         _logger.LogInformation("Saving {count} games", Games.Count);
@@ -92,7 +111,7 @@ public partial class Core(ILogger<Core> _logger, INotificationService _notify, I
             SavedgamesWithPaths = list.ToArray();
             settingsService.Set(SettingsKeys.SavedGames, SavedgamesWithPaths, true);
 
-            _logger.LogInformation("Saved {count} games", toSave.Length);
+            _logger.LogInformation("Saved {count} games to settings", toSave.Length);
         }
         catch (Exception ex)
         {
@@ -138,10 +157,13 @@ public partial class Core(ILogger<Core> _logger, INotificationService _notify, I
             VanillaVersions.Clear();
             VanillaVersions.AddRange(l.Select(x => new Versions.Version() { Metadata = x, BasedOn = x.Name, ReleaseType = x.Type }));
             IsOfflineMode = false;
+            
+            _logger.LogInformation("Loaded {count} vanilla versions", VanillaVersions.Count);
+            _notify.Complete(not.Id, true, "InitializationComplete");
         }
         catch (HttpRequestException)
         {
-            IsOfflineMode = false;
+            IsOfflineMode = true;
             _notify.Complete(not.Id, true,"OfflineMode");
         }
         catch (Exception ex)
@@ -150,7 +172,6 @@ public partial class Core(ILogger<Core> _logger, INotificationService _notify, I
             _notify.Complete(not.Id, false, ex.Message, ex);
             Initialized = false;
         }
-        _logger.LogInformation("Loaded {count} vanilla versions", VanillaVersions.Count);
     }
 
     /// <summary>

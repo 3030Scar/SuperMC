@@ -24,6 +24,7 @@ public sealed partial class GamesPage : Page
     public GamesPage()
     {
         ViewModel = Ioc.Default.GetService<GamesPageViewModel>();
+        ViewModel.AccountRequired += OnAccountRequired;
         DataContext = ViewModel;
         this.InitializeComponent();
     }
@@ -172,5 +173,18 @@ public sealed partial class GamesPage : Page
         {
             _ = ViewModel.LaunchGameCommand.ExecuteAsync(game);
         }
+    }
+
+    private async void OnAccountRequired(object? sender, EventArgs e)
+    {
+        var result = await MessageBox.Show(
+            "NoAccount".Localize(),
+            "NoAccountDescription".Localize(),
+            Helpers.Enums.MessageBoxButtons.Custom,
+            "GoToAccounts".Localize(),
+            "Cancel".Localize());
+
+        // TODO: Implement navigation to Accounts page
+        // This would require access to the main navigation service
     }
 }

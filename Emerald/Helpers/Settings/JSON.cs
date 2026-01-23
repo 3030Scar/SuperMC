@@ -49,7 +49,7 @@ public partial class Settings : JSON
         },
         Minecraft = new()
         {
-            Path = MinecraftPath.GetOSDefaultPath(),
+            Path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".minecraft"),
            // RAM = DirectResoucres.MaxRAM / 2,
             MCVerionsConfiguration = new(),
             JVM = new(),
@@ -102,6 +102,8 @@ public partial class Minecraft : JSON
     public MCVerionsConfiguration MCVerionsConfiguration { get; set; }
 
     public JVM JVM { get; set; } = new();
+    
+    public JavaSettings Java { get; set; } = new();
 
     public bool ReadLogs()
         => JVM.GameLogs && !IsAdmin;
@@ -228,4 +230,60 @@ public partial class Appearance : JSON
                 this.InvokePropertyChanged();
         };
     }
+}
+
+/// <summary>
+/// Represents a detected Java installation
+/// </summary>
+public class JavaInstallation : JSON
+{
+    public string Path { get; set; } = string.Empty;
+    public string Version { get; set; } = string.Empty;
+    public string Architecture { get; set; } = string.Empty;
+    public bool Is64Bit { get; set; }
+    public string DisplayName => $"Java {Version} ({Architecture})";
+}
+
+/// <summary>
+/// Settings for Java runtime management
+/// </summary>
+public partial class JavaSettings : JSON
+{
+    public JavaSettings()
+    {
+        this.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != null)
+                this.InvokePropertyChanged();
+        };
+    }
+
+    /// <summary>
+    /// Whether to use the bundled runtime that CmlLib downloads
+    /// </summary>
+    [ObservableProperty]
+    private bool _useAutoDetect = true;
+
+    /// <summary>
+    /// Custom Java executable path (when UseAutoDetect is false)
+    /// </summary>
+    [ObservableProperty]
+    private string _customJavaPath = string.Empty;
+
+    /// <summary>
+    /// List of detected Java installations
+    /// </summary>
+    public List<JavaInstallation> DetectedInstallations { get; set; } = new();
+
+    /// <summary>
+    /// Minimum required Java version for legacy versions (1.7.10 etc)
+    /// </summary>
+    [ObservableProperty]
+    private string _legacyJavaPath = string.Empty;
+
+    /// <summary>
+    /// Java path for modern versions (1.17+)
+    /// </summary>
+    [ObservableProperty]
+    private string _modernJavaPath = string.Empty;
 }

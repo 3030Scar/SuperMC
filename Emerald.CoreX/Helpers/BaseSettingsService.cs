@@ -1,9 +1,9 @@
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System;
 using System.IO;
 using System.Threading.Tasks;
-using Windows.Storage;
 
 namespace Emerald.Services;
 
@@ -12,39 +12,36 @@ public class BaseSettingsService : IBaseSettingsService
     private readonly ILogger<BaseSettingsService> _logger;
     private readonly JsonSerializerOptions _jsonOptions = new()
     {
-        WriteIndented = true
+        WriteIndented = true,
+        PropertyNameCaseInsensitive = true,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        Converters = { new JsonStringEnumConverter() }
     };
+    private readonly string _settingsFolder;
 
     public event EventHandler<string>? APINoMatch;
 
     public BaseSettingsService(ILogger<BaseSettingsService> logger)
     {
         _logger = logger;
+        // Use .SuperMC folder in application directory
+        _settingsFolder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".SuperMC", "__settings__");
+        Directory.CreateDirectory(_settingsFolder);
+        _logger.LogInformation("Settings folder initialized at: {Path}", _settingsFolder);
     }
 
     public void Set<T>(string key, T value, bool storeInFile = false)
     {
         try
         {
-            if (storeInFile)
-            {
-                SaveToFileAsync(key, value).Wait();
-            }
-            else
-            {
-                string json = JsonSerializer.Serialize(value, _jsonOptions);
-                ApplicationData.Current.LocalSettings.Values[key] = json;
-            }
+            string json = JsonSerializer.Serialize(value, _jsonOptions);
+            string filePath = Path.Combine(_settingsFolder, $"{key}.json");
+            File.WriteAllText(filePath, json);
+            _logger.LogDebug("Saved setting '{Key}' to {Path}", key, filePath);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error saving key '{Key}'", key);
-            // fallback: if in-memory save failed, try file once
-            if (!storeInFile)
-            {
-                try { SaveToFileAsync(key, value).Wait(); }
-                catch (Exception fileEx) { _logger.LogError(fileEx, "Fallback file save failed for '{Key}'", key); }
-            }
         }
     }
 
@@ -52,26 +49,25 @@ public class BaseSettingsService : IBaseSettingsService
     {
         try
         {
-            if (loadFromFile)
+            string filePath = Path.Combine(_settingsFolder, $"{key}.json");
+            
+            if (File.Exists(filePath))
             {
-                return LoadFromFileAsync(key, defaultVal).GetAwaiter().GetResult();
-            }
-            else if (ApplicationData.Current.LocalSettings.Values.TryGetValue(key, out object? value)
-                     && value is string json
-                     && !string.IsNullOrWhiteSpace(json))
-            {
-                return JsonSerializer.Deserialize<T>(json) ?? defaultVal;
+                string json = File.ReadAllText(filePath);
+                if (!string.IsNullOrWhiteSpace(json))
+                {
+                    var result = JsonSerializer.Deserialize<T>(json, _jsonOptions);
+                    if (result != null)
+                    {
+                        _logger.LogDebug("Loaded setting '{Key}' from {Path}", key, filePath);
+                        return result;
+                    }
+                }
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error loading key '{Key}'", key);
-            // fallback: if in-memory load failed, try file once
-            if (!loadFromFile)
-            {
-                try { return LoadFromFileAsync(key, defaultVal).GetAwaiter().GetResult(); }
-                catch (Exception fileEx) { _logger.LogError(fileEx, "Fallback file load failed for '{Key}'", key); }
-            }
+            _logger.LogError(ex, "Error loading key '{Key}', returning default value", key);
         }
 
         // if all else fails, persist default so next time there's a valid value
@@ -81,26 +77,35 @@ public class BaseSettingsService : IBaseSettingsService
 
     private async Task SaveToFileAsync<T>(string key, T value)
     {
-        string fileName = $"{key}.json";
-        StorageFile file = await ApplicationData.Current.LocalFolder.CreateFileAsync(
-            fileName, CreationCollisionOption.ReplaceExisting);
-
-        string json = JsonSerializer.Serialize(value, _jsonOptions);
-        await FileIO.WriteTextAsync(file, json);
+        try
+        {
+            string filePath = Path.Combine(_settingsFolder, $"{key}.json");
+            string json = JsonSerializer.Serialize(value, _jsonOptions);
+            await File.WriteAllTextAsync(filePath, json);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error saving file for key '{Key}'", key);
+        }
     }
 
     private async Task<T> LoadFromFileAsync<T>(string key, T defaultVal)
     {
         try
         {
-            string fileName = $"{key}.json";
-            StorageFile file = await ApplicationData.Current.LocalFolder.GetFileAsync(fileName);
-            string json = await FileIO.ReadTextAsync(file);
-            return JsonSerializer.Deserialize<T>(json) ?? defaultVal;
+            string filePath = Path.Combine(_settingsFolder, $"{key}.json");
+            
+            if (File.Exists(filePath))
+            {
+                string json = await File.ReadAllTextAsync(filePath);
+                return JsonSerializer.Deserialize<T>(json, _jsonOptions) ?? defaultVal;
+            }
         }
-        catch (FileNotFoundException)
+        catch (Exception ex)
         {
-            return defaultVal;
+            _logger.LogError(ex, "Error loading file for key '{Key}'", key);
         }
+        
+        return defaultVal;
     }
 }

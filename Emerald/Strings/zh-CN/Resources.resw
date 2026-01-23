@@ -859,4 +859,94 @@
   <data name="GameFolderDoesNotExist" xml:space="preserve">
     <value>游戏文件夹不存在</value>
   </data>
+  <data name="Java" xml:space="preserve">
+    <value>Java</value>
+  </data>
+  <data name="JavaRuntime" xml:space="preserve">
+    <value>Java 运行时</value>
+  </data>
+  <data name="JavaAutoDetect" xml:space="preserve">
+    <value>自动检测 Java</value>
+  </data>
+  <data name="JavaAutoDetectDescription" xml:space="preserve">
+    <value>让启动器自动检测和下载所需的 Java 版本</value>
+  </data>
+  <data name="CustomJavaPath" xml:space="preserve">
+    <value>自定义 Java 路径</value>
+  </data>
+  <data name="CustomJavaPathDescription" xml:space="preserve">
+    <value>指定一个自定义的 Java 可执行文件路径</value>
+  </data>
+  <data name="Browse" xml:space="preserve">
+    <value>浏览</value>
+  </data>
+  <data name="DetectedJavaInstallations" xml:space="preserve">
+    <value>检测到的 Java 安装</value>
+  </data>
+  <data name="InstalledJavaVersions" xml:space="preserve">
+    <value>已安装的 Java 版本</value>
+  </data>
+  <data name="NoJavaFound" xml:space="preserve">
+    <value>未找到 Java</value>
+  </data>
+  <data name="DownloadJava" xml:space="preserve">
+    <value>下载 Java</value>
+  </data>
+  <data name="JavaRequirements" xml:space="preserve">
+    <value>Java 要求</value>
+  </data>
+  <data name="JavaRequirementsTitle" xml:space="preserve">
+    <value>不同 Minecraft 版本的 Java 要求</value>
+  </data>
+  <data name="JavaRequirementsMessage" xml:space="preserve">
+    <value>• Minecraft 1.7.10 - 1.16.5: Java 8&#x0a;• Minecraft 1.17.x: Java 16&#x0a;• Minecraft 1.18+: Java 17</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>是</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>否</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>确定</value>
+  </data>
+  <data name="Success" xml:space="preserve">
+    <value>成功</value>
+  </data>
+  <data name="ManageYourAccounts" xml:space="preserve">
+    <value>管理您的账户</value>
+  </data>
+  <data name="AddAccount" xml:space="preserve">
+    <value>添加账户</value>
+  </data>
+  <data name="YourAccounts" xml:space="preserve">
+    <value>您的账户</value>
+  </data>
+  <data name="NoAccounts" xml:space="preserve">
+    <value>没有账户</value>
+  </data>
+  <data name="AddAccountToGetStarted" xml:space="preserve">
+    <value>添加账户以开始</value>
+  </data>
+  <data name="AddOfflineAccount" xml:space="preserve">
+    <value>添加离线账户</value>
+  </data>
+  <data name="EnterUsername" xml:space="preserve">
+    <value>输入用户名</value>
+  </data>
+  <data name="LastUsed" xml:space="preserve">
+    <value>上次使用</value>
+  </data>
+  <data name="Use" xml:space="preserve">
+    <value>使用</value>
+  </data>
+  <data name="CopyPath" xml:space="preserve">
+    <value>复制路径</value>
+  </data>
+  <data name="ChangePath" xml:space="preserve">
+    <value>更改路径</value>
+  </data>
+  <data name="ConfirmDelete" xml:space="preserve">
+    <value>确认删除</value>
+  </data>
 </root>

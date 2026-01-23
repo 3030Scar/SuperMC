@@ -1,0 +1,105 @@
+﻿<Page
+    x:Class="Emerald.Views.Settings.JavaPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Emerald.Views.Settings"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:helpers="using:Emerald.Helpers"
+    xmlns:cn="using:CommunityToolkit.WinUI.Controls"
+    xmlns:conv="using:Emerald.Helpers.Converters"
+    mc:Ignorable="d">
+
+    <Page.Resources>
+        <conv:BoolToVisibility x:Key="BoolToVis"/>
+        <conv:InverseBoolConverter x:Key="InverseBool"/>
+    </Page.Resources>
+
+    <Grid>
+        <StackPanel Spacing="16">
+            <!-- Java Runtime Section -->
+            <StackPanel Spacing="4">
+                <TextBlock FontWeight="SemiBold" Text="{helpers:Localize KeyName=JavaRuntime}"/>
+                
+                <cn:SettingsCard
+                    HeaderIcon="{helpers:FontIcon Glyph=&#xE756;}"
+                    Header="{helpers:Localize KeyName=JavaAutoDetect}"
+                    Description="{helpers:Localize KeyName=JavaAutoDetectDescription}">
+                    <ToggleSwitch
+                        IsOn="{x:Bind JavaSettings.UseAutoDetect, Mode=TwoWay}"
+                        OffContent="{helpers:Localize KeyName=No}"
+                        OnContent="{helpers:Localize KeyName=Yes}"/>
+                </cn:SettingsCard>
+
+                <cn:SettingsCard
+                    x:Name="CustomJavaCard"
+                    IsEnabled="{x:Bind JavaSettings.UseAutoDetect, Mode=OneWay, Converter={StaticResource InverseBool}}"
+                    HeaderIcon="{helpers:FontIcon Glyph=&#xE8B7;}"
+                    Header="{helpers:Localize KeyName=CustomJavaPath}"
+                    Description="{helpers:Localize KeyName=CustomJavaPathDescription}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock 
+                            MaxWidth="200"
+                            VerticalAlignment="Center"
+                            Text="{x:Bind JavaSettings.CustomJavaPath, Mode=OneWay}"
+                            TextTrimming="CharacterEllipsis"/>
+                        <Button Content="{helpers:Localize KeyName=Browse}" Click="BrowseJava_Click"/>
+                    </StackPanel>
+                </cn:SettingsCard>
+            </StackPanel>
+
+            <!-- Detected Java Installations -->
+            <StackPanel Spacing="4">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock FontWeight="SemiBold" Text="{helpers:Localize KeyName=DetectedJavaInstallations}"/>
+                    <Button 
+                        Grid.Column="1" 
+                        Content="{helpers:Localize KeyName=Refresh}"
+                        Click="RefreshJava_Click"/>
+                </Grid>
+
+                <cn:SettingsExpander
+                    HeaderIcon="{helpers:FontIcon Glyph=&#xE773;}"
+                    Header="{helpers:Localize KeyName=InstalledJavaVersions}"
+                    Description="{x:Bind JavaInstallationsDescription, Mode=OneWay}">
+                    <cn:SettingsExpander.Items>
+                        <cn:SettingsCard x:Name="NoJavaCard" Header="{helpers:Localize KeyName=NoJavaFound}" Visibility="Collapsed">
+                            <HyperlinkButton 
+                                Content="{helpers:Localize KeyName=DownloadJava}"
+                                NavigateUri="https://adoptium.net/"/>
+                        </cn:SettingsCard>
+                    </cn:SettingsExpander.Items>
+                </cn:SettingsExpander>
+
+                <ItemsControl x:Name="JavaListView" ItemsSource="{x:Bind JavaSettings.DetectedInstallations, Mode=OneWay}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <cn:SettingsCard 
+                                Margin="0,4,0,0"
+                                Header="{Binding DisplayName}"
+                                Description="{Binding Path}">
+                                <Button Content="{helpers:Localize KeyName=CopyPath}" Tag="{Binding Path}" Click="CopyJavaPath_Click"/>
+                            </cn:SettingsCard>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- Java Version Requirements Info -->
+            <StackPanel Spacing="4">
+                <TextBlock FontWeight="SemiBold" Text="{helpers:Localize KeyName=JavaRequirements}"/>
+                
+                <InfoBar
+                    IsOpen="True"
+                    IsClosable="False"
+                    Severity="Informational"
+                    Title="{helpers:Localize KeyName=JavaRequirementsTitle}"
+                    Message="{helpers:Localize KeyName=JavaRequirementsMessage}"/>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Page>

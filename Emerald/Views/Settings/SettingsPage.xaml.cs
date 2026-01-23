@@ -27,7 +27,11 @@ public sealed partial class SettingsPage : Page
                 NavigateOnce(typeof(AppearancePage));
                 break;
             case "About":
-                throw new NotImplementedException();
+                NavigateOnce(typeof(AboutPage));
+                break;
+            case "Java":
+                NavigateOnce(typeof(JavaPage));
+                break;
             default:
                 NavigateOnce(typeof(GeneralPage));
                 break;

@@ -25,6 +25,9 @@ public partial class GamesPageViewModel : ObservableObject
     private readonly IAccountService _accountService;
     private readonly SettingsService _settingsService;
     private readonly ModLoaderRouter _modLoaderRouter;
+    private readonly CoreX.Services.IJavaRuntimeService _javaRuntimeService;
+
+    public event EventHandler? AccountRequired;
 
     [ObservableProperty]
     private ObservableCollection<Game> _games;
@@ -97,7 +100,7 @@ public partial class GamesPageViewModel : ObservableObject
         }
     }
 
-    public GamesPageViewModel(Core core, ILogger<GamesPageViewModel> logger, INotificationService notificationService, IAccountService accountService, ModLoaderRouter modLoaderRouter, SettingsService settingsService)
+    public GamesPageViewModel(Core core, ILogger<GamesPageViewModel> logger, INotificationService notificationService, IAccountService accountService, ModLoaderRouter modLoaderRouter, SettingsService settingsService, CoreX.Services.IJavaRuntimeService javaRuntimeService)
     {
         _core = core;
         _logger = logger;
@@ -105,6 +108,7 @@ public partial class GamesPageViewModel : ObservableObject
         _accountService = accountService;
         _modLoaderRouter = modLoaderRouter;
         _settingsService = settingsService;
+        _javaRuntimeService = javaRuntimeService;
         Games = _core.Games;
         FilteredGames = new ObservableCollection<Game>(Games);
         AvailableVersions = new ObservableCollection<CoreX.Versions.Version>();
@@ -304,7 +308,8 @@ public partial class GamesPageViewModel : ObservableObject
                 BasedOn = SelectedVersion.BasedOn,
                 Type = SelectedModLoaderType,
                 ReleaseType = SelectedVersion.ReleaseType,
-                Metadata = SelectedVersion.Metadata,
+                // Note: Metadata is intentionally not set as it's runtime-only data
+                // marked with [JsonIgnore] and will be loaded when needed
                 ModVersion = modVer
             };
 
@@ -343,25 +348,88 @@ public partial class GamesPageViewModel : ObservableObject
     [RelayCommand]
     private async Task LaunchGameAsync(Game? game)
     {
-        if (game == null) return;
+        if (game == null)
+        {
+            _logger.LogWarning("LaunchGameAsync called with null game");
+            return;
+        }
+
         try
         {
-            _logger.LogInformation("Launching game: {Name}", game.Version.DisplayName);
+            _logger.LogInformation("Launching game: {Name}, Version: {Version}, Type: {Type}", 
+                game.Version.DisplayName, game.Version.BasedOn, game.Version.Type);
+
+            // Check and ensure Java is available
+            _logger.LogInformation("Checking Java availability for Minecraft {Version}", game.Version.BasedOn);
+            var javaPath = await _javaRuntimeService.EnsureJavaForVersionAsync(game.Version.BasedOn, game.Path);
+            
+            if (string.IsNullOrEmpty(javaPath))
+            {
+                _logger.LogError("Java is not available for Minecraft {Version}", game.Version.BasedOn);
+                _notificationService.Error("JavaNotAvailable", 
+                    $"Java is required to run Minecraft {game.Version.BasedOn}. " +
+                    "Please install Java or let the launcher download it automatically during installation.");
+                return;
+            }
+            
+            _logger.LogInformation("Java found at: {JavaPath}", javaPath);
+
+            // Check account
             var account = _accountService.GetMostRecentlyUsedAccount();
             if (account == null)
             {
-                _notificationService.Warning("NoAccount", "Please sign in to an account first");
+                _logger.LogWarning("No account available, triggering AccountRequired event");
+                _notificationService.Warning("NoAccount", "Please add an account first");
+                AccountRequired?.Invoke(this, EventArgs.Empty);
                 return;
             }
+
+            _logger.LogInformation("Using account: {Name} ({Type})", account.Name, account.Type);
+
+            // Authenticate account
             var session = await _accountService.AuthenticateAccountAsync(account);
+            if (session == null)
+            {
+                _logger.LogError("Failed to authenticate account: {Name}", account.Name);
+                _notificationService.Error("AuthError", $"Failed to authenticate account {account.Name}");
+                return;
+            }
+
+            _logger.LogInformation("Account authenticated, building process for version: {Version}", game.Version.BasedOn);
+
+            // Set the Java path in game options if we found a specific one
+            if (!string.IsNullOrEmpty(javaPath) && File.Exists(javaPath))
+            {
+                game.Options.CustomJavaPath = javaPath;
+                _logger.LogInformation("Set custom Java path: {Path}", javaPath);
+            }
+
+            // Build and start process
             var process = await game.BuildProcess(game.Version.BasedOn, session);
+            if (process == null)
+            {
+                _logger.LogError("Failed to build process - process is null");
+                _notificationService.Error("LaunchError", "Failed to create game process");
+                return;
+            }
+
+            _logger.LogInformation("Process built successfully, starting game...");
+            _logger.LogInformation("Process FileName: {FileName}", process.StartInfo.FileName);
+            _logger.LogInformation("Process Arguments: {Arguments}", process.StartInfo.Arguments);
+            _logger.LogInformation("Process WorkingDirectory: {WorkingDir}", process.StartInfo.WorkingDirectory);
+
             process.Start();
+            
+            _logger.LogInformation("Game process started successfully with PID: {ProcessId}", process.Id);
+            _logger.LogDebug("UUID used for launch: {UUID}", session.UUID);
+            _logger.LogDebug("Username used for launch: {Username}", session.Username);
+            _logger.LogDebug("Java executable: {JavaPath}", process.StartInfo.FileName);
             _notificationService.Info("GameLaunched", $"Launched {game.Version.DisplayName}");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to launch game");
-            _notificationService.Error("LaunchError", $"Failed to launch {game.Version.DisplayName}", ex: ex);
+            _logger.LogError(ex, "Failed to launch game: {Name}", game?.Version?.DisplayName ?? "Unknown");
+            _notificationService.Error("LaunchError", $"Failed to launch {game?.Version?.DisplayName ?? "game"}", ex: ex);
         }
     }
 

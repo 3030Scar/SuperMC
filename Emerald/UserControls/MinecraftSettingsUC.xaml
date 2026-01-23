@@ -34,6 +34,11 @@
               TextTrimming="CharacterEllipsis" />
             <DropDownButton.Flyout>
               <MenuFlyout>
+                <MenuFlyoutItem x:Name="OpenFolder" Text="{helpers:Localize KeyName=OpenFolder}" Click="OpenFolder_OnClick">
+                  <MenuFlyoutItem.Icon>
+                    <FontIcon Glyph="&#xE8B7;" />
+                  </MenuFlyoutItem.Icon>
+                </MenuFlyoutItem>
                 <MenuFlyoutItem x:Name="CopyPath" Text="{helpers:Localize KeyName=CopyPath}" Click="CopyPath_OnClick"/>
                 <MenuFlyoutItem
                   Visibility="{x:Bind ShowMainSettings, Mode=OneWay, Converter={StaticResource BoolToVis}}"

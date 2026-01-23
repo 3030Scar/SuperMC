@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -858,5 +858,14 @@
   </data>
   <data name="GameFolderDoesNotExist" xml:space="preserve">
     <value>Game folder does not exist</value>
+  </data>
+  <data name="NoAccount" xml:space="preserve">
+    <value>No Account Found</value>
+  </data>
+  <data name="NoAccountDescription" xml:space="preserve">
+    <value>You need to sign in to an account before launching a game. Would you like to go to the Accounts page to add an account?</value>
+  </data>
+  <data name="GoToAccounts" xml:space="preserve">
+    <value>Go to Accounts</value>
   </data>
 </root>

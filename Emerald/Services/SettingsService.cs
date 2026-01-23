@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Windows.Storage;
+using System.IO;
 
 namespace Emerald.Services;
 public class SettingsService(IBaseSettingsService _baseService, ILogger<SettingsService> _logger)
@@ -28,9 +28,10 @@ public class SettingsService(IBaseSettingsService _baseService, ILogger<Settings
             if (Settings.APIVersion != DirectResoucres.SettingsAPIVersion)
             {
                 _logger.LogWarning("API version mismatch. Triggering APINoMatch event.");
-                APINoMatch?.Invoke(this, ApplicationData.Current.LocalSettings.Values["Settings"] as string);
-                ApplicationData.Current.LocalSettings.Values["Settings"] = Helpers.Settings.JSON.Settings.CreateNew().Serialize();
-                Settings = JsonSerializer.Deserialize<Helpers.Settings.JSON.Settings>(ApplicationData.Current.LocalSettings.Values["Settings"] as string);
+                var oldSettings = JsonSerializer.Serialize(Settings);
+                APINoMatch?.Invoke(this, oldSettings);
+                Settings = Helpers.Settings.JSON.Settings.CreateNew();
+                _baseService.Set("Settings", Settings);
             }
         }
         catch (Exception ex)
@@ -43,8 +44,8 @@ public class SettingsService(IBaseSettingsService _baseService, ILogger<Settings
         try
         {
             Settings.LastSaved = DateTime.Now;
-            ApplicationData.Current.LocalSettings.Values["Settings"] = JsonSerializer.Serialize(Settings);
-            ApplicationData.Current.LocalSettings.Values["Accounts"] = JsonSerializer.Serialize(Accounts);
+            _baseService.Set("Settings", Settings);
+            _baseService.Set("Accounts", Accounts);
 
             _logger.LogInformation("Settings and accounts saved successfully.");
         }

@@ -1,0 +1,117 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Emerald.Views.Settings.AboutPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Emerald.Views.Settings"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:helpers="using:Emerald.Helpers"
+    mc:Ignorable="d"
+    Background="Transparent">
+
+    <ScrollViewer>
+        <StackPanel Padding="16" Spacing="16">
+            <TextBlock 
+                Text="{helpers:Localize KeyName=About}" 
+                Style="{StaticResource TitleTextBlockStyle}" 
+                FontWeight="SemiBold"/>
+            
+            <!-- Version Information -->
+            <StackPanel Spacing="8">
+                <TextBlock 
+                    Text="{helpers:Localize KeyName=Version}" 
+                    Style="{StaticResource SubtitleTextBlockStyle}"/>
+                <Button 
+                    x:Name="btnVersion"
+                    Click="Version_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE946;" FontSize="16"/>
+                        <TextBlock x:Name="txtVersion" Text="Loading..."/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <!-- Build Type -->
+            <StackPanel Spacing="8">
+                <TextBlock 
+                    Text="{helpers:Localize KeyName=BuildType}" 
+                    Style="{StaticResource SubtitleTextBlockStyle}"/>
+                <TextBlock x:Name="txtBuildType" Text="Loading..."/>
+            </StackPanel>
+
+            <!-- Platform -->
+            <StackPanel Spacing="8">
+                <TextBlock 
+                    Text="{helpers:Localize KeyName=Platform}" 
+                    Style="{StaticResource SubtitleTextBlockStyle}"/>
+                <TextBlock x:Name="txtPlatform" Text="Loading..."/>
+            </StackPanel>
+
+            <!-- Data Folder -->
+            <StackPanel Spacing="8">
+                <TextBlock 
+                    Text="{helpers:Localize KeyName=DataFolder}" 
+                    Style="{StaticResource SubtitleTextBlockStyle}"/>
+                <Button Click="OpenDataFolder_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE8B7;" FontSize="16"/>
+                        <TextBlock Text="{helpers:Localize KeyName=OpenFolder}"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <!-- About Text -->
+            <TextBlock 
+                TextWrapping="Wrap"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                <Run Text="SuperMC"/>
+                <LineBreak/>
+                <Run Text="A swift Minecraft launcher made using modern .NET technologies."/>
+            </TextBlock>
+
+            <!-- Project Declaration -->
+            <StackPanel Spacing="12" Margin="0,16,0,0">
+                <Border 
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="16">
+                    <StackPanel Spacing="12">
+                        <TextBlock 
+                            Text="{helpers:Localize KeyName=ProjectDeclaration}" 
+                            Style="{StaticResource SubtitleTextBlockStyle}"
+                            FontWeight="SemiBold"/>
+                        
+                        <TextBlock 
+                            TextWrapping="Wrap"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                            <Run Text="本项目基于 "/><Run Text="Emerald" FontWeight="SemiBold"/><Run Text=" 进行二次开发。"/>
+                            <LineBreak/>
+                            <Run Text="This project is a secondary development based on "/><Run Text="Emerald" FontWeight="SemiBold"/><Run Text="."/>
+                        </TextBlock>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE774;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                            <HyperlinkButton 
+                                NavigateUri="https://github.com/RiversideValley/Emerald"
+                                Padding="0,0,0,0">
+                                <TextBlock Text="github.com/RiversideValley/Emerald"/>
+                            </HyperlinkButton>
+                        </StackPanel>
+
+                        <TextBlock 
+                            TextWrapping="Wrap"
+                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                            FontSize="12">
+                            <Run Text="本程序遵循 Emerald 项目的开源协议及相关约束条款。"/>
+                            <LineBreak/>
+                            <Run Text="This program complies with the open source license and related constraints of the Emerald project."/>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -20,15 +21,17 @@ public class Version
 {
     public Type Type { get; set; }
 
-    public string BasedOn { get; set; }
+    public string BasedOn { get; set; } = string.Empty;
 
-    public string ReleaseType { get; set; }
+    public string ReleaseType { get; set; } = string.Empty;
 
     public string? ModVersion { get; set; }
 
+    // Exclude from serialization - this is runtime data loaded from version loader
+    [JsonIgnore]
     public CmlLib.Core.VersionMetadata.IVersionMetadata? Metadata { get; set; }
 
-    public string DisplayName; //This Should be unique among all versions
+    public string DisplayName { get; set; } = string.Empty; //This Should be unique among all versions
 
     public override bool Equals(object? obj)
     {

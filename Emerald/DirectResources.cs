@@ -35,11 +35,7 @@ public static class DirectResoucres
     {
         get
         {
-#if WINDOWS
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Emerald");
-#else
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Emerald");
-#endif
+            return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".SuperMC");
         }
     }
     public static string BuildType

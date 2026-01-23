@@ -39,8 +39,16 @@ public partial class EAccount
     {
         Name = name;
         Type = type;
-        UUID = uuid;
-        UniqueId = uniqueId ?? Guid.NewGuid().ToString();
+        // For offline accounts, generate a persistent UUID if not provided
+        if (type == AccountType.Offline && string.IsNullOrWhiteSpace(uuid))
+        {
+            UUID = Guid.NewGuid().ToString("N"); // No hyphens format like Minecraft
+        }
+        else
+        {
+            UUID = uuid;
+        }
+        UniqueId = string.IsNullOrWhiteSpace(uniqueId) ? Guid.NewGuid().ToString() : uniqueId;
         LastUsed = DateTime.UtcNow;
     }
 }

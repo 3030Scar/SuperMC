@@ -47,7 +47,7 @@ namespace Emerald.WinUI
         public MainWindow()
         {
             InitializeComponent();
-            Title = "Emerald";
+            Title = "SuperMC";
 
             MainNavigationView = NavView;
             MainNavigationView.ItemInvoked += MainNavigationView_ItemInvoked;
@@ -69,45 +69,6 @@ namespace Emerald.WinUI
         }
         public async void Initialize(object s, RoutedEventArgs e)
         {
-            // 首先使用 AppWindow.SetIcon 设置图标（这是最可靠的方法）
-            try
-            {
-                var hWnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
-                var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hWnd);
-                var appWindow = Microsoft.UI.Windowing.AppWindow.GetFromWindowId(windowId);
-                
-                // 尝试多个可能的图标路径
-                var iconPaths = new[]
-                {
-                    System.IO.Path.Combine(Windows.ApplicationModel.Package.Current.InstalledLocation.Path, "Assets", "icon.ico"),
-                    System.IO.Path.Combine(Windows.ApplicationModel.Package.Current.InstalledLocation.Path, "Assets", "Icon.ico"),
-                    System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "icon.ico"),
-                    System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Icon.ico")
-                };
-                
-                bool iconSet = false;
-                foreach (var iconPath in iconPaths)
-                {
-                    if (System.IO.File.Exists(iconPath))
-                    {
-                        appWindow.SetIcon(iconPath);
-                        System.Diagnostics.Debug.WriteLine($"✓ AppWindow icon set successfully: {iconPath}");
-                        iconSet = true;
-                        break;
-                    }
-                }
-                
-                if (!iconSet)
-                {
-                    System.Diagnostics.Debug.WriteLine("✗ Failed to find icon file in any of the expected paths");
-                }
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"✗ Failed to set AppWindow icon: {ex.Message}");
-            }
-
-            // 然后初始化 Mica 背景
             MicaBackground mica = WindowManager.IntializeWindow(this);
 
             if (mica != null)

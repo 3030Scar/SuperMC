@@ -1,0 +1,133 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Emerald.UserControls.TaskToast"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Emerald.UserControls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:helpers="using:Emerald.Helpers"
+    mc:Ignorable="d">
+
+    <Border
+        x:Name="RootBorder"
+        Width="360"
+        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1"
+        CornerRadius="8"
+        Padding="16">
+        
+        <Border.Resources>
+            <Storyboard x:Name="SlideInStoryboard">
+                <DoubleAnimation
+                    Storyboard.TargetName="RootBorder"
+                    Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                    From="400"
+                    To="0"
+                    Duration="0:0:0.3">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation
+                    Storyboard.TargetName="RootBorder"
+                    Storyboard.TargetProperty="Opacity"
+                    From="0"
+                    To="1"
+                    Duration="0:0:0.3"/>
+            </Storyboard>
+            
+            <Storyboard x:Name="SlideOutStoryboard" Completed="SlideOutStoryboard_Completed">
+                <DoubleAnimation
+                    Storyboard.TargetName="RootBorder"
+                    Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                    From="0"
+                    To="400"
+                    Duration="0:0:0.2">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseIn"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation
+                    Storyboard.TargetName="RootBorder"
+                    Storyboard.TargetProperty="Opacity"
+                    From="1"
+                    To="0"
+                    Duration="0:0:0.2"/>
+            </Storyboard>
+        </Border.Resources>
+        
+        <Border.RenderTransform>
+            <TranslateTransform X="0" Y="0"/>
+        </Border.RenderTransform>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header with Title and Close Button -->
+            <Grid Grid.Row="0" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Status Icon -->
+                <FontIcon
+                    x:Name="StatusIcon"
+                    Grid.Column="0"
+                    FontSize="16"
+                    Margin="0,0,12,0"
+                    VerticalAlignment="Center"/>
+
+                <!-- Title -->
+                <TextBlock
+                    x:Name="TitleText"
+                    Grid.Column="1"
+                    Text="Task Title"
+                    FontWeight="SemiBold"
+                    TextWrapping="NoWrap"
+                    TextTrimming="CharacterEllipsis"
+                    VerticalAlignment="Center"/>
+
+                <!-- Close Button -->
+                <Button
+                    x:Name="CloseButton"
+                    Grid.Column="2"
+                    Width="32"
+                    Height="32"
+                    Padding="0"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Click="CloseButton_Click"
+                    ToolTipService.ToolTip="{helpers:Localize KeyName=Close}">
+                    <FontIcon Glyph="&#xE711;" FontSize="12"/>
+                </Button>
+            </Grid>
+
+            <!-- Message -->
+            <TextBlock
+                x:Name="MessageText"
+                Grid.Row="1"
+                Text="Task message"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                TextWrapping="Wrap"
+                FontFamily="Consolas"
+                FontSize="12"
+                Margin="28,0,0,8"
+                Visibility="Collapsed"/>
+
+            <!-- Progress Bar -->
+            <ProgressBar
+                x:Name="ProgressBar"
+                Grid.Row="2"
+                Margin="28,0,0,0"
+                Visibility="Collapsed"/>
+        </Grid>
+    </Border>
+</UserControl>

@@ -33,10 +33,14 @@ public class Game
     {
         _notify = Ioc.Default.GetService<Notifications.INotificationService>();
         _logger = this.Log();
-        Launcher = new MinecraftLauncher();
         Path = path;
         Options = options;
         Version = version;
+        
+        // Initialize launcher with the correct MinecraftPath
+        var param = MinecraftLauncherParameters.CreateDefault(path);
+        Launcher = new MinecraftLauncher(param);
+        
         _logger.LogInformation("Game instance created with path: {Path} and options: {Options}", path, options);
     }
 
@@ -108,23 +112,30 @@ public class Game
                 showFileProgress ?
                 new Progress<InstallerProgressChangedEventArgs>(e =>
                 {
-                    prog.Files = $"{e.Name} ({e.ProgressedTasks}/{e.TotalTasks}). ";
+                    prog.Files = $"{e.Name} ({e.ProgressedTasks}/{e.TotalTasks})";
+                    prog.prog = (double)e.ProgressedTasks / e.TotalTasks * 100;
 
                     _notify.Update(
                         not.Id,
-                        message: prog.Files + prog.bytes,
-                        progress: prog.prog,
+                        message: $"{prog.Files}\n{prog.bytes}",
+                        progress: prog.prog / 100.0,
                         isIndeterminate: false
                     );
                 }) : null,
                 new Progress<ByteProgress>(e =>
                 {
-                    prog.bytes = $"{e.ProgressedBytes * Math.Pow(10, -6)} MB/{e.TotalBytes * Math.Pow(10, -6)} MB";
+                    prog.bytes = $"{e.ProgressedBytes / 1048576.0:F2} MB / {e.TotalBytes / 1048576.0:F2} MB";
+                    
+                    // Calculate overall progress from byte progress if file progress is not available
+                    if (!showFileProgress && e.TotalBytes > 0)
+                    {
+                        prog.prog = (double)e.ProgressedBytes / e.TotalBytes * 100;
+                    }
 
                     _notify.Update(
                         not.Id,
-                        message: prog.Files + prog.bytes,
-                        progress: prog.prog,
+                        message: showFileProgress ? $"{prog.Files}\n{prog.bytes}" : prog.bytes,
+                        progress: prog.prog / 100.0,
                         isIndeterminate: false
                     );
                 }),
@@ -148,9 +159,27 @@ public class Game
     public async Task<Process> BuildProcess(string version, CmlLib.Core.Auth.MSession session)
     {
         _logger.LogInformation("Building process for version: {Version}", version);
+        _logger.LogInformation("Session Username: {Username}, UUID: {UUID}", session.Username, session.UUID);
+        _logger.LogInformation("Game Path: {Path}", Path.BasePath);
+        
         var launchOpt = Options.ToMLaunchOption();
         launchOpt.Session = session;
-        return await Launcher.BuildProcessAsync(
-            version, launchOpt);
+        
+        _logger.LogInformation("Launch options - MinRAM: {MinRAM}MB, MaxRAM: {MaxRAM}MB", 
+            launchOpt.MinimumRamMb, launchOpt.MaximumRamMb);
+        _logger.LogInformation("Launch options - ScreenSize: {Width}x{Height}, FullScreen: {FullScreen}", 
+            launchOpt.ScreenWidth, launchOpt.ScreenHeight, launchOpt.FullScreen);
+        
+        try
+        {
+            var process = await Launcher.BuildProcessAsync(version, launchOpt);
+            _logger.LogInformation("Process built successfully");
+            return process;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to build process for version {Version}", version);
+            throw;
+        }
     }
 }

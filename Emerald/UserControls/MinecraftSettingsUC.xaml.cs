@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage.Pickers;
+using Windows.System;
 
 namespace Emerald.UserControls;
 public sealed partial class MinecraftSettingsUC : UserControl
@@ -74,6 +75,52 @@ public sealed partial class MinecraftSettingsUC : UserControl
     {
         // call the same helper instead of calling the handler with nulls
         await PickMinecraftFolderAsync();
+    }
+
+    private async void OpenFolder_OnClick(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var path = ShowMainSettings ? SS.Settings.Minecraft.Path : Path.Combine(SS.Settings.Minecraft.Path, CoreX.Core.GamesFolderName);
+            
+            // Ensure directory exists
+            if (!Directory.Exists(path))
+            {
+                Directory.CreateDirectory(path);
+                this.Log().LogInformation("Created directory: {path}", path);
+            }
+
+            // Open folder in file explorer
+#if WINDOWS
+            var folder = await Windows.Storage.StorageFolder.GetFolderFromPathAsync(path);
+            await Launcher.LaunchFolderAsync(folder);
+#elif __ANDROID__
+            // Android implementation if needed
+#elif __IOS__
+            // iOS implementation if needed
+#elif __MACOS__
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "open",
+                Arguments = path,
+                UseShellExecute = true
+            });
+#else
+            // Linux/Other
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "xdg-open",
+                Arguments = path,
+                UseShellExecute = true
+            });
+#endif
+
+            this.Log().LogInformation("Opened folder: {path}", path);
+        }
+        catch (Exception ex)
+        {
+            this.Log().LogError(ex, "Failed to open folder");
+        }
     }
 
     private void CopyPath_OnClick(object sender, RoutedEventArgs e)

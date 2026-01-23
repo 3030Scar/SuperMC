@@ -26,15 +26,25 @@
                     Description="{helpers:Localize Name=MinecraftPathDescription}"
                     ExpanderStyle="Static"
                     Icon="&#xE838;">
-          <HyperlinkButton 
-                        ToolTipService.ToolTip="{x:Bind SS:SettingsSystem.Settings.Minecraft.Path, Mode=OneWay}"
-                        Click="btnChangeMPath_Click">
+          <DropDownButton 
+                        ToolTipService.ToolTip="{x:Bind SS:SettingsSystem.Settings.Minecraft.Path, Mode=OneWay}">
             <TextBlock
                             MaxWidth="250"
                             VerticalAlignment="Center"
                             Text="{x:Bind SS:SettingsSystem.Settings.Minecraft.Path, Mode=OneWay}"
                             TextTrimming="CharacterEllipsis" />
-          </HyperlinkButton>
+            <DropDownButton.Flyout>
+              <MenuFlyout>
+                <MenuFlyoutItem x:Name="OpenFolder" Text="{helpers:Localize Name=OpenFolder}" Click="btnOpenFolder_Click">
+                  <MenuFlyoutItem.Icon>
+                    <FontIcon Glyph="&#xE8B7;" />
+                  </MenuFlyoutItem.Icon>
+                </MenuFlyoutItem>
+                <MenuFlyoutItem x:Name="CopyPath" Text="{helpers:Localize Name=CopyPath}" Click="btnCopyPath_Click"/>
+                <MenuFlyoutItem x:Name="ChangePath" Text="{helpers:Localize Name=ChangePath}" Click="btnChangeMPath_Click"/>
+              </MenuFlyout>
+            </DropDownButton.Flyout>
+          </DropDownButton>
         </uc:Expander>
 
         <uc:Expander

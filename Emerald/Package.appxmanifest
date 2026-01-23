@@ -35,6 +35,7 @@
         Description="SuperMC" Square150x150Logo="Assets\MediumTile.png" Square44x44Logo="Assets\AppIcon.png">
         <uap:SplashScreen  Image="Assets\SplashScreen.png"/>
         <uap:DefaultTile Square71x71Logo="Assets\SmallTile.png" Wide310x150Logo="Assets\WideTile.png" Square310x310Logo="Assets\LargeTile.png"/>
+        <uap:LockScreen BadgeLogo="Assets\AppIcon.png"/>
       </uap:VisualElements>
     </Application>
   </Applications>

@@ -79,6 +79,8 @@ public partial class App : Application
         services.AddSingleton<CoreX.Core>();
         //Accounts
         services.AddSingleton<CoreX.Services.IAccountService, CoreX.Services.AccountService>();
+        //Java Runtime
+        services.AddSingleton<CoreX.Services.IJavaRuntimeService, CoreX.Services.JavaRuntimeService>();
 
 
         //Notifications
@@ -128,12 +130,41 @@ public partial class App : Application
 
         SS = Ioc.Default.GetService<Services.SettingsService>();
         this.Log().LogInformation("New Instance was created. Logs are being saved at: {logPath}",logPath);
-        var nf = Ioc.Default.GetService<CoreX.Notifications.INotificationService>(); 
-        nf.Info("test title","test content");
-        nf.Error("test error", "error", new(0, 1, 0), new Exception("test error"));
-        nf.Create("test","testprog", isIndeterminate: true);
+        
         //load settings,
         SS.LoadData();
+        
+        // Initialize AccountService - ALWAYS initialize to support offline accounts
+        var accountService = Ioc.Default.GetService<CoreX.Services.IAccountService>();
+        var clientIdPath = Path.Combine(AppContext.BaseDirectory, "MsalClientID.txt");
+        
+        string clientId = null;
+        if (File.Exists(clientIdPath))
+        {
+            clientId = File.ReadAllText(clientIdPath).Trim();
+            this.Log().LogInformation("Found MsalClientID.txt, Microsoft login will be available");
+        }
+        else
+        {
+            this.Log().LogWarning("MsalClientID.txt not found, Microsoft login will not be available. Offline accounts will still work.");
+            clientId = "dummy-client-id"; // Use dummy ID for offline-only mode
+        }
+        
+        // Initialize AccountService synchronously
+        Task.Run(async () =>
+        {
+            try
+            {
+                await accountService.InitializeAsync(clientId);
+                this.Log().LogInformation("AccountService initialized successfully");
+            }
+            catch (Exception ex)
+            {
+                this.Log().LogError(ex, "Failed to initialize AccountService, but offline accounts should still work");
+            }
+        }).Wait();
+        
+        this.Log().LogInformation("AccountService initialization completed");
 
         // Do not repeat app initialization when the Window already has content,
         // just ensure that the window is active

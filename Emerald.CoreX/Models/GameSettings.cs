@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -66,6 +67,12 @@ public partial class GameSettings : ObservableObject
 
     [ObservableProperty]
     private bool _IsAdmin;
+
+    /// <summary>
+    /// Custom Java executable path. If empty, the launcher will use auto-detected Java.
+    /// </summary>
+    [ObservableProperty]
+    private string? _customJavaPath;
     
     public ObservableCollection<string> JVMArgs { get; set; } = new();
 
@@ -92,9 +99,25 @@ public partial class GameSettings : ObservableObject
             ServerIp = _serverIp,
             ServerPort = _serverPort
         };
-        var args = opt.ExtraJvmArguments.ToList();
-        args.AddRange(JVMArgs.Select(x => new MArgument(x)));
+        
+        // Set custom Java path if specified
+        if (!string.IsNullOrWhiteSpace(_customJavaPath) && File.Exists(_customJavaPath))
+        {
+            opt.JavaPath = _customJavaPath;
+        }
+        
+        // Build extra JVM arguments with language settings
+        var args = opt.ExtraJvmArguments?.ToList() ?? new List<MArgument>();
+        
+        // Add Chinese language support
+        args.Add(new MArgument("-Duser.language=zh"));
+        args.Add(new MArgument("-Duser.country=CN"));
+        
+        // Add user-defined JVM arguments
+        args.AddRange(JVMArgs.Where(arg => !string.IsNullOrWhiteSpace(arg)).Select(x => new MArgument(x)));
+        
         opt.ExtraJvmArguments = args.ToArray();
+        
         return opt;
     }
 

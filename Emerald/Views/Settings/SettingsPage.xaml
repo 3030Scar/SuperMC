@@ -44,6 +44,10 @@
                     IsSelected="True"
                     Tag="General" />
         <NavigationViewItem
+          Icon="{helpers:FontIcon Glyph=&#xE756;}"
+                    Content="{helpers:Localize KeyName=Java}"
+                    Tag="Java" />
+        <NavigationViewItem
           Icon="{helpers:FontIcon Glyph=&#xE771;}"
                     Content="{helpers:Localize KeyName=Appearance}"
                     Tag="Appearance" />

@@ -17,6 +17,8 @@ namespace Emerald;
 public sealed partial class MainPage : Page
 {
     private readonly Services.SettingsService SS;
+    private UserControls.TaskToastManager _toastManager;
+
     public MainPage()
     {
         SS = Ioc.Default.GetService<Services.SettingsService>();
@@ -91,6 +93,15 @@ public sealed partial class MainPage : Page
             IsSelected = true
         });
 
+        NavView.MenuItems.Add(new SquareNavigationViewItem("Accounts".Localize())
+        {
+            Thumbnail = "ms-appx:///Assets/NavigationViewIcons/account.png",
+            FontIconGlyph = "\xE77B",
+            Tag = "Accounts",
+            SolidFontIconGlyph = "\xE77B",
+            IsSelected = false
+        });
+
         NavView.FooterMenuItems.Add(new SquareNavigationViewItem("Tasks".Localize())
         {
             Thumbnail = "ms-appx:///Assets/NavigationViewIcons/tasks.png",
@@ -123,6 +134,7 @@ public sealed partial class MainPage : Page
 
         InitializeAppearance();
         InitializeNavView();
+        InitializeToastNotifications();
         this.Loaded -= MainPage_Loaded;
     }
 
@@ -150,19 +162,24 @@ public sealed partial class MainPage : Page
         {
             case "Tasks":
                 frame.Content = new Page { Content = new UserControls.NotificationListControl() };
+                (NavView.Header as NavViewHeader).HeaderText = "Tasks".Localize();
                 break;
             case "Home":
                 NavigateOnce(typeof(GamesPage));
+                (NavView.Header as NavViewHeader).HeaderText = itm.Name;
+                break;
+            case "Accounts":
+                NavigateOnce(typeof(AccountsPage));
+                (NavView.Header as NavViewHeader).HeaderText = itm.Name;
                 break;
             case "Settings":
                 NavigateOnce(typeof(SettingsPage));
+                (NavView.Header as NavViewHeader).HeaderText = itm.Name;
                 break;
             default:
                 break;
         }
-        (NavView.Header as NavViewHeader).HeaderText = itm.Tag == "Tasks" ? (NavView.Header as NavViewHeader).HeaderText : itm.Name;
         (NavView.Header as NavViewHeader).HeaderMargin = GetNavViewHeaderMargin();
-
     }
 
     private void NavigateOnce(Type type)
@@ -172,5 +189,96 @@ public sealed partial class MainPage : Page
         {
             frame.Navigate(type, null, new EntranceNavigationTransitionInfo());
         }
+    }
+
+    private void InitializeToastNotifications()
+    {
+        // Initialize toast manager
+        _toastManager = new UserControls.TaskToastManager(ToastContainer);
+
+        // Get notification service
+        var notificationService = Ioc.Default.GetService<CoreX.Notifications.INotificationService>();
+        
+        if (notificationService != null)
+        {
+            // Subscribe to collection changes
+            notificationService.ActiveNotifications.CollectionChanged += (s, e) =>
+            {
+                if (e.NewItems != null)
+                {
+                    foreach (CoreX.Notifications.Notification notification in e.NewItems)
+                    {
+                        HandleNewNotification(notification);
+                    }
+                }
+            };
+
+            // Handle existing notifications
+            foreach (var notification in notificationService.ActiveNotifications)
+            {
+                HandleNewNotification(notification);
+            }
+        }
+    }
+
+    private void HandleNewNotification(CoreX.Notifications.Notification notification)
+    {
+        // Map notification type to InfoBarSeverity
+        var severity = notification.Type switch
+        {
+            CoreX.Notifications.NotificationType.Info => InfoBarSeverity.Informational,
+            CoreX.Notifications.NotificationType.Success => InfoBarSeverity.Success,
+            CoreX.Notifications.NotificationType.Warning => InfoBarSeverity.Warning,
+            CoreX.Notifications.NotificationType.Error => InfoBarSeverity.Error,
+            CoreX.Notifications.NotificationType.Progress => InfoBarSeverity.Informational,
+            _ => InfoBarSeverity.Informational
+        };
+
+        // Show toast
+        _toastManager.ShowToast(
+            notification.Id,
+            notification.Title,
+            notification.Message,
+            severity,
+            showProgress: notification.Type == CoreX.Notifications.NotificationType.Progress,
+            isIndeterminate: notification.IsIndeterminate
+        );
+
+        // Subscribe to property changes to update toast
+        notification.PropertyChanged += (s, e) =>
+        {
+            if (e.PropertyName == nameof(notification.Progress) || e.PropertyName == nameof(notification.Message))
+            {
+                _toastManager.UpdateToast(notification.Id, notification.Progress * 100, notification.Message);
+            }
+            else if (e.PropertyName == nameof(notification.IsCompleted))
+            {
+                if (notification.IsCompleted)
+                {
+                    var success = notification.Type == CoreX.Notifications.NotificationType.Success;
+                    _toastManager.CompleteToast(notification.Id, success, notification.Message);
+                }
+            }
+            else if (e.PropertyName == nameof(notification.Type))
+            {
+                // Update severity if type changed
+                var newSeverity = notification.Type switch
+                {
+                    CoreX.Notifications.NotificationType.Success => InfoBarSeverity.Success,
+                    CoreX.Notifications.NotificationType.Error => InfoBarSeverity.Error,
+                    CoreX.Notifications.NotificationType.Warning => InfoBarSeverity.Warning,
+                    _ => InfoBarSeverity.Informational
+                };
+                
+                _toastManager.ShowToast(
+                    notification.Id,
+                    notification.Title,
+                    notification.Message,
+                    newSeverity,
+                    showProgress: notification.Type == CoreX.Notifications.NotificationType.Progress,
+                    isIndeterminate: notification.IsIndeterminate
+                );
+            }
+        };
     }
 }

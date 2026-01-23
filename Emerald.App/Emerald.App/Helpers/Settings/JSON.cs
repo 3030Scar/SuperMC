@@ -47,7 +47,7 @@ public class Settings : JSON
         },
         Minecraft = new()
         {
-            Path = MinecraftPath.GetOSDefaultPath(),
+            Path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".minecraft"),
             RAM = DirectResoucres.MaxRAM / 2,
             MCVerionsConfiguration = new(),
             JVM = new(),
