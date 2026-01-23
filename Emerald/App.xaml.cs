@@ -9,17 +9,38 @@ using System;
 using Emerald.Helpers;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Emerald.CoreX.Helpers;
+using System.Runtime.InteropServices;
 
 namespace Emerald;
+
 public partial class App : Application
 {
     private Services.SettingsService SS;
+    
+    #region Win32 API for AUMID
+    [DllImport("shell32.dll", SetLastError = true)]
+    private static extern void SetCurrentProcessExplicitAppUserModelID([MarshalAs(UnmanagedType.LPWStr)] string AppID);
+    #endregion
+    
     /// <summary>
     /// Initializes the singleton application object. This is the first line of authored code
     /// executed, and as such is the logical equivalent of main() or WinMain().
     /// </summary>
     public App()
     {
+        // CRITICAL: Set AUMID BEFORE any window creation
+        // This must be done in the constructor, before InitializeComponent()
+        // Using a unique ID with timestamp to ensure Windows treats this as a new app
+        try
+        {
+            SetCurrentProcessExplicitAppUserModelID("Riverside.Emerald.Launcher.2025");
+            Debug.WriteLine("✓ AUMID set in App constructor: Riverside.Emerald.Launcher.2025");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"✗ Failed to set AUMID in App constructor: {ex.Message}");
+        }
+        
         this.InitializeComponent();
 
         this.UnhandledException += App_UnhandledException;

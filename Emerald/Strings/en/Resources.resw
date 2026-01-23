@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -774,5 +774,89 @@
   </data>
   <data name="GettingLiteLoaders" xml:space="preserve">
     <value>Getting LiteLoaders</value>
+  </data>
+  <data name="Games" xml:space="preserve">
+    <value>Games</value>
+  </data>
+  <data name="AddGame" xml:space="preserve">
+    <value>Add Game</value>
+  </data>
+  <data name="ManageYourMinecraft" xml:space="preserve">
+    <value>Manage your Minecraft game instances</value>
+  </data>
+  <data name="SearchGames" xml:space="preserve">
+    <value>Search games...</value>
+  </data>
+  <data name="LoadingGames" xml:space="preserve">
+    <value>Loading games...</value>
+  </data>
+  <data name="NoGamesFound" xml:space="preserve">
+    <value>No games found</value>
+  </data>
+  <data name="ClickAddGameToCreate" xml:space="preserve">
+    <value>Click Add Game to create your first game instance</value>
+  </data>
+  <data name="ManageSettings" xml:space="preserve">
+    <value>Manage Settings</value>
+  </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>Open Folder</value>
+  </data>
+  <data name="RemoveWithFiles" xml:space="preserve">
+    <value>Remove with Files</value>
+  </data>
+  <data name="InstallOrUpdate" xml:space="preserve">
+    <value>Install/Update</value>
+  </data>
+  <data name="MoreOptions" xml:space="preserve">
+    <value>More Options</value>
+  </data>
+  <data name="AddNewGameStep1" xml:space="preserve">
+    <value>Add New Game (Step 1 of 2)</value>
+  </data>
+  <data name="AddNewGameStep2" xml:space="preserve">
+    <value>Add New Game (Step 2 of 2)</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="SearchVersions" xml:space="preserve">
+    <value>Search versions...</value>
+  </data>
+  <data name="InstanceName" xml:space="preserve">
+    <value>Instance Name</value>
+  </data>
+  <data name="EnterUniqueName" xml:space="preserve">
+    <value>Enter a unique name</value>
+  </data>
+  <data name="ModLoaderType" xml:space="preserve">
+    <value>Mod Loader Type (Optional)</value>
+  </data>
+  <data name="VanillaNoMods" xml:space="preserve">
+    <value>Vanilla (No mods)</value>
+  </data>
+  <data name="ModLoaderVersion" xml:space="preserve">
+    <value>Mod Loader Version</value>
+  </data>
+  <data name="GameSettings" xml:space="preserve">
+    <value>Game Settings</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="FolderNotFound" xml:space="preserve">
+    <value>Folder Not Found</value>
+  </data>
+  <data name="GameFolderDoesNotExist" xml:space="preserve">
+    <value>Game folder does not exist</value>
   </data>
 </root>

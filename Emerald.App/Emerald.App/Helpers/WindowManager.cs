@@ -20,18 +20,49 @@ namespace Emerald.WinUI.Helpers
         /// </summary>
         public static MicaBackground IntializeWindow(Window window)
         {
-            var icon = User32.LoadImage(
-                hInst: IntPtr.Zero,
-                name: $@"{Package.Current.InstalledLocation.Path}\Assets\icon.ico".ToCharArray(),
-                type: User32.ImageType.IMAGE_ICON,
-                cx: 0,
-                cy: 0,
-                fuLoad: User32.LoadImageFlags.LR_LOADFROMFILE | User32.LoadImageFlags.LR_DEFAULTSIZE | User32.LoadImageFlags.LR_SHARED
-            );
+            // Try multiple icon paths
+            var iconPaths = new[]
+            {
+                $@"{Package.Current.InstalledLocation.Path}\Assets\Icon.ico",
+                $@"{Package.Current.InstalledLocation.Path}\Assets\icon.ico",
+                $@"{Package.Current.InstalledLocation.Path}\Assets\icon_new.png"
+            };
 
-            var Handle = WindowNative.GetWindowHandle(window);
-            User32.SendMessage(Handle, User32.WindowMessage.WM_SETICON, (IntPtr)1, icon);
-            User32.SendMessage(Handle, User32.WindowMessage.WM_SETICON, (IntPtr)0, icon);
+            IntPtr icon = IntPtr.Zero;
+            foreach (var iconPath in iconPaths)
+            {
+                if (System.IO.File.Exists(iconPath))
+                {
+                    icon = User32.LoadImage(
+                        hInst: IntPtr.Zero,
+                        name: iconPath.ToCharArray(),
+                        type: User32.ImageType.IMAGE_ICON,
+                        cx: 32,  // Request 32x32 icon
+                        cy: 32,
+                        fuLoad: User32.LoadImageFlags.LR_LOADFROMFILE | User32.LoadImageFlags.LR_SHARED
+                    );
+
+                    if (icon != IntPtr.Zero)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Successfully loaded icon from: {iconPath}");
+                        break;
+                    }
+                }
+            }
+
+            if (icon != IntPtr.Zero)
+            {
+                var Handle = WindowNative.GetWindowHandle(window);
+                // Set both small and large icons
+                User32.SendMessage(Handle, User32.WindowMessage.WM_SETICON, (IntPtr)0, icon); // ICON_SMALL (16x16)
+                User32.SendMessage(Handle, User32.WindowMessage.WM_SETICON, (IntPtr)1, icon); // ICON_BIG (32x32)
+                
+                System.Diagnostics.Debug.WriteLine("Window icon set successfully");
+            }
+            else
+            {
+                System.Diagnostics.Debug.WriteLine("Failed to load any icon file");
+            }
 
             if (SystemInformation.Instance.OperatingSystemVersion.Build > 22000)
             {

@@ -12,6 +12,7 @@ using Path = System.IO.Path;
 using System.IO;
 using Emerald.UserControls;
 using Emerald.Helpers;
+using Emerald.CoreX.Helpers;
 
 namespace Emerald.Views;
 
@@ -74,14 +75,14 @@ public sealed partial class GamesPage : Page
         switch (ViewModel.AddGameWizardStep)
         {
             case 0: // Version Selection
-                _addGameDialog.Title = "Add New Game (Step 1 of 2)";
-                _addGameDialog.PrimaryButtonText = "Next";
-                _addGameDialog.SecondaryButtonText = "Cancel";
+                _addGameDialog.Title = "AddNewGameStep1".Localize();
+                _addGameDialog.PrimaryButtonText = "Next".Localize();
+                _addGameDialog.SecondaryButtonText = "Cancel".Localize();
                 break;
             case 1: // Customize & Name
-                _addGameDialog.Title = "Add New Game (Step 2 of 2)";
-                _addGameDialog.PrimaryButtonText = "Create";
-                _addGameDialog.SecondaryButtonText = "Back";
+                _addGameDialog.Title = "AddNewGameStep2".Localize();
+                _addGameDialog.PrimaryButtonText = "Create".Localize();
+                _addGameDialog.SecondaryButtonText = "Back".Localize();
                 break;
         }
         _addGameDialog.IsPrimaryButtonEnabled = ViewModel.IsPrimaryButtonEnabled;
@@ -123,7 +124,7 @@ public sealed partial class GamesPage : Page
                 ShowMainSettings = false
             };
             GameSettingsControl.GameSettings = game.Options;
-            var SettingsDialog = GameSettingsControl.ToContentDialog("Game Settings - " + game.Version.DisplayName, "Close");
+            var SettingsDialog = GameSettingsControl.ToContentDialog($"{"GameSettings".Localize()} - {game.Version.DisplayName}", "Close".Localize());
 
             var result = await SettingsDialog.ShowAsync();
 
@@ -147,7 +148,7 @@ public sealed partial class GamesPage : Page
                 else
                 {
                     var notification = Ioc.Default.GetService<CoreX.Notifications.INotificationService>();
-                    notification.Warning("FolderNotFound", "Game folder does not exist");
+                    notification.Warning("FolderNotFound", "Game folder does not exist".Localize());
                 }
             }
             catch (Exception ex)

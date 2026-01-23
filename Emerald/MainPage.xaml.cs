@@ -90,22 +90,6 @@ public sealed partial class MainPage : Page
             SolidFontIconGlyph = "\xEA8A",
             IsSelected = true
         });
-        NavView.MenuItems.Add(new SquareNavigationViewItem("Store".Localize())
-        {
-            Thumbnail = "ms-appx:///Assets/NavigationViewIcons/store.png",
-            Tag = "Store",
-            FontIconGlyph = "\xE7BF",
-            SolidFontIconGlyph = "\xE7BF",
-            IsSelected = false
-        });
-        NavView.MenuItems.Add(new SquareNavigationViewItem("News".Localize())
-        {
-            Thumbnail = "ms-appx:///Assets/NavigationViewIcons/news.png",
-            Tag = "News",
-            FontIconGlyph = "\xF57E",
-            SolidFontIconGlyph = "\xF57E",
-            IsSelected = false
-        });
 
         NavView.FooterMenuItems.Add(new SquareNavigationViewItem("Tasks".Localize())
         {
@@ -113,14 +97,6 @@ public sealed partial class MainPage : Page
             Tag = "Tasks",
             FontIconGlyph = "\xE9D5",
             SolidFontIconGlyph = "\xE9D5",
-            IsSelected = false
-        });
-        NavView.FooterMenuItems.Add(new SquareNavigationViewItem("Logs".Localize())
-        {
-            Thumbnail = "ms-appx:///Assets/NavigationViewIcons/logs.png",
-            Tag = "Logs",
-            FontIconGlyph = "\xE756",
-            SolidFontIconGlyph = "\xE756",
             IsSelected = false
         });
         NavView.FooterMenuItems.Add(new SquareNavigationViewItem("Settings".Localize())
@@ -178,8 +154,10 @@ public sealed partial class MainPage : Page
             case "Home":
                 NavigateOnce(typeof(GamesPage));
                 break;
-            default:
+            case "Settings":
                 NavigateOnce(typeof(SettingsPage));
+                break;
+            default:
                 break;
         }
         (NavView.Header as NavViewHeader).HeaderText = itm.Tag == "Tasks" ? (NavView.Header as NavViewHeader).HeaderText : itm.Name;

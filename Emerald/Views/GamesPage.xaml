@@ -47,38 +47,38 @@
                         Click="LaunchGame_Click"
                         Content="{helpers:FontIcon Glyph=&#xE768;}"
                         Tag="{x:Bind}"
-                        ToolTipService.ToolTip="Launch" />
+                        ToolTipService.ToolTip="{helpers:Localize KeyName=Launch}" />
           <Button
                         Click="InstallGame_Click"
                         Content="{helpers:FontIcon Glyph=&#xE896;}"
                         Tag="{x:Bind}"
-                        ToolTipService.ToolTip="Install/Update" />
-          <DropDownButton Content="{helpers:FontIcon Glyph=&#xE712;}" ToolTipService.ToolTip="More Options">
+                        ToolTipService.ToolTip="{helpers:Localize KeyName=InstallOrUpdate}" />
+          <DropDownButton Content="{helpers:FontIcon Glyph=&#xE712;}" ToolTipService.ToolTip="{helpers:Localize KeyName=MoreOptions}">
             <DropDownButton.Flyout>
               <MenuFlyout Placement="Bottom">
                 <MenuFlyoutItem
                                     Click="ManageSettings_Click"
                                     Icon="{helpers:FontIcon Glyph=&#xE713;}"
                                     Tag="{x:Bind}"
-                                    Text="Manage Settings" />
+                                    Text="{helpers:Localize KeyName=ManageSettings}" />
                 <MenuFlyoutSeparator />
                 <MenuFlyoutItem
                                     Click="OpenFolder_Click"
                                     Icon="{helpers:FontIcon Glyph=&#xE8B7;}"
                                     Tag="{x:Bind}"
-                                    Text="Open Folder" />
+                                    Text="{helpers:Localize KeyName=OpenFolder}" />
                 <MenuFlyoutSeparator />
                 <MenuFlyoutItem
                                     Command="{Binding ElementName=RootPage, Path=ViewModel.RemoveGameCommand}"
                                     CommandParameter="{x:Bind}"
                                     Icon="{helpers:FontIcon Glyph=&#xE74D;}"
-                                    Text="Remove" />
+                                    Text="{helpers:Localize KeyName=Remove}" />
                 <MenuFlyoutItem
                                     Command="{Binding ElementName=RootPage, Path=ViewModel.RemoveGameWithFilesCommand}"
                                     CommandParameter="{x:Bind}"
                                     Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                                     Icon="{helpers:FontIcon Glyph=&#xE74D;}"
-                                    Text="Remove with Files" />
+                                    Text="{helpers:Localize KeyName=RemoveWithFiles}" />
               </MenuFlyout>
             </DropDownButton.Flyout>
           </DropDownButton>
@@ -99,19 +99,19 @@
         <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
       <StackPanel Grid.Column="0">
-        <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Games" />
+        <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="{helpers:Localize KeyName=Games}" />
         <TextBlock
                     Opacity="0.7"
                     Style="{StaticResource CaptionTextBlockStyle}"
-                    Text="Manage your Minecraft game instances" />
+                    Text="{helpers:Localize KeyName=ManageYourMinecraft}" />
       </StackPanel>
       <CommandBar
                 Grid.Column="1"
                 Background="Transparent"
                 DefaultLabelPosition="Right"
                 OverflowButtonVisibility="Collapsed">
-        <AppBarButton Click="AddGame_Click" Icon="Add" Label="Add Game" />
-        <AppBarButton Command="{x:Bind ViewModel.RefreshGamesCommand}" Icon="Refresh" Label="Refresh" />
+        <AppBarButton Click="AddGame_Click" Icon="Add" Label="{helpers:Localize KeyName=AddGame}" />
+        <AppBarButton Command="{x:Bind ViewModel.RefreshGamesCommand}" Icon="Refresh" Label="{helpers:Localize KeyName=Refresh}" />
       </CommandBar>
     </Grid>
 
@@ -125,7 +125,7 @@
                 MaxWidth="400"
                 Margin="0,0,0,12"
                 HorizontalAlignment="Stretch"
-                PlaceholderText="Search games..."
+                PlaceholderText="{helpers:Localize KeyName=SearchGames}"
                 QueryIcon="Find"
                 Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay}" />
       <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
@@ -136,7 +136,7 @@
                         Spacing="12"
                         Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
             <ProgressRing IsActive="True" />
-            <TextBlock Text="Loading games..." />
+            <TextBlock Text="{helpers:Localize KeyName=LoadingGames}" />
           </StackPanel>
           <StackPanel
                         HorizontalAlignment="Center"
@@ -147,15 +147,15 @@
             <TextBlock
                             HorizontalAlignment="Center"
                             Style="{StaticResource SubtitleTextBlockStyle}"
-                            Text="No games found" />
+                            Text="{helpers:Localize KeyName=NoGamesFound}" />
             <TextBlock
                             HorizontalAlignment="Center"
                             Opacity="0.7"
                             Style="{StaticResource CaptionTextBlockStyle}"
-                            Text="Click 'Add Game' to create your first game instance" />
+                            Text="{helpers:Localize KeyName=ClickAddGameToCreate}" />
             <Button
                             Click="AddGame_Click"
-                            Content="Add Game"
+                            Content="{helpers:Localize KeyName=AddGame}"
                             HorizontalAlignment="Center"
                             Style="{ThemeResource AccentButtonStyle}" />
           </StackPanel>

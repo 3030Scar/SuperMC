@@ -7,13 +7,14 @@
   IgnorableNamespaces="uap rescap">
 
   <Identity
-    Name="Riverside.Emerald"
+    Name="SuperMC"
     Publisher="O=Riverside Valley"
     Version="1.0.0.0" />
 
   <Properties>
-    <DisplayName>Emerald</DisplayName>
-    <PublisherDisplayName>Riverside Valley</PublisherDisplayName>
+    <DisplayName>SuperMC</DisplayName>
+    <PublisherDisplayName>Fish</PublisherDisplayName>
+    <Logo>Assets\PackageLogo.png</Logo>
   </Properties>
 
   <Dependencies>
@@ -30,10 +31,10 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="Emerald"
-        Description="Emerald">
-        <uap:SplashScreen />
-        <uap:DefaultTile/>
+        DisplayName="SuperMC"
+        Description="SuperMC" Square150x150Logo="Assets\MediumTile.png" Square44x44Logo="Assets\AppIcon.png">
+        <uap:SplashScreen  Image="Assets\SplashScreen.png"/>
+        <uap:DefaultTile Square71x71Logo="Assets\SmallTile.png" Wide310x150Logo="Assets\WideTile.png" Square310x310Logo="Assets\LargeTile.png"/>
       </uap:VisualElements>
     </Application>
   </Applications>

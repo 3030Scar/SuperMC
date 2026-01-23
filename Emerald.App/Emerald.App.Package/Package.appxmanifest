@@ -33,7 +33,7 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="Emerald"
+        DisplayName="SuperMC"
         BackgroundColor="transparent"
         Square150x150Logo="Images\Square150x150Logo.png"
         Square44x44Logo="Images\Square44x44Logo.png" Description="A swift Minecraft launcher made using WinUI technologies in the fast C# language that really pushes the boundary of the platform.">

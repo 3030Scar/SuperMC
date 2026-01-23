@@ -17,26 +17,173 @@ namespace Emerald.Helpers;
 
 public static class WindowManager
 {
+    #region Win32 API Imports for Icon and AUMID
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto)]
+    private static extern IntPtr SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("shell32.dll", SetLastError = true)]
+    private static extern void SetCurrentProcessExplicitAppUserModelID([MarshalAs(UnmanagedType.LPWStr)] string AppID);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr DestroyIcon(IntPtr hIcon);
+
+    [DllImport("shell32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+    private static extern IntPtr ExtractIconEx(string lpszFile, int nIconIndex, out IntPtr phiconLarge, out IntPtr phiconSmall, uint nIcons);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr SetClassLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr GetClassLongPtr(IntPtr hWnd, int nIndex);
+
+    private const uint WM_SETICON = 0x0080;
+    private const int ICON_BIG = 1;
+    private const int ICON_SMALL = 0;
+    private const int GCL_HICON = -14;
+    private const int GCL_HICONSM = -34;
+
+    #endregion
+
     /// <summary>
     /// This will set the Window Icon for the given <see cref="global::Microsoft.UI.Xaml.Window" /> using the provided UnoIcon.
     /// </summary>
     public static void SetWindowIcon(this global::Microsoft.UI.Xaml.Window window, string iconpath = "icon.ico")
     {
-#if WINDOWS && !HAS_UNO
+#if WINDOWS
+        try
+        {
             var hWnd = global::WinRT.Interop.WindowNative.GetWindowHandle(window);
-
-            // Retrieve the WindowId that corresponds to hWnd.
-            global::Microsoft.UI.WindowId windowId = global::Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hWnd);
-
-            // Lastly, retrieve the AppWindow for the current (XAML) WinUI 3 window.
-            global::Microsoft.UI.Windowing.AppWindow appWindow = global::Microsoft.UI.Windowing.AppWindow.GetFromWindowId(windowId);
-            appWindow.SetIcon(iconpath);
-
-            // Set the Window Title Only if it has the Default WinUI Desktop value and we are running Unpackaged
-            if (appWindow.Title == "WinUI Desktop")
+            var windowId = global::Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hWnd);
+            var appWindow = global::Microsoft.UI.Windowing.AppWindow.GetFromWindowId(windowId);
+            
+            // Step 1: Set AUMID first (critical for taskbar icon)
+            // Note: This is already set in App constructor, but we set it again here as a fallback
+            try
             {
-                appWindow.Title = "Emerald";
+                SetCurrentProcessExplicitAppUserModelID("Riverside.Emerald.Launcher.2025");
+                System.Diagnostics.Debug.WriteLine("✓ AUMID set successfully: Riverside.Emerald.Launcher.2025");
             }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"✗ Failed to set AUMID: {ex.Message}");
+            }
+            
+            // Step 2: Extract icon from the EXE file itself (most reliable method)
+            var exePath = System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName;
+            if (!string.IsNullOrEmpty(exePath) && System.IO.File.Exists(exePath))
+            {
+                try
+                {
+                    // Extract icons from the EXE file
+                    if (ExtractIconEx(exePath, 0, out IntPtr hIconLarge, out IntPtr hIconSmall, 1) != IntPtr.Zero)
+                    {
+                        // Set both large and small icons using Win32 WM_SETICON
+                        if (hIconLarge != IntPtr.Zero)
+                        {
+                            SendMessage(hWnd, WM_SETICON, (IntPtr)ICON_BIG, hIconLarge);
+                            // Also set the window class icon (affects taskbar)
+                            SetClassLongPtr(hWnd, GCL_HICON, hIconLarge);
+                            System.Diagnostics.Debug.WriteLine("✓ Win32 WM_SETICON (BIG) sent successfully from EXE");
+                            System.Diagnostics.Debug.WriteLine("✓ Win32 SetClassLongPtr (GCL_HICON) set successfully");
+                        }
+                        
+                        if (hIconSmall != IntPtr.Zero)
+                        {
+                            SendMessage(hWnd, WM_SETICON, (IntPtr)ICON_SMALL, hIconSmall);
+                            // Also set the window class small icon
+                            SetClassLongPtr(hWnd, GCL_HICONSM, hIconSmall);
+                            System.Diagnostics.Debug.WriteLine("✓ Win32 WM_SETICON (SMALL) sent successfully from EXE");
+                            System.Diagnostics.Debug.WriteLine("✓ Win32 SetClassLongPtr (GCL_HICONSM) set successfully");
+                        }
+                        
+                        // Also use AppWindow.SetIcon with the EXE path
+                        appWindow.SetIcon(exePath);
+                        System.Diagnostics.Debug.WriteLine($"✓ AppWindow.SetIcon set from EXE: {exePath}");
+                    }
+                    else
+                    {
+                        System.Diagnostics.Debug.WriteLine("✗ ExtractIconEx failed to extract icons from EXE");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"✗ Failed to extract icons from EXE: {ex.Message}");
+                }
+            }
+            else
+            {
+                System.Diagnostics.Debug.WriteLine($"✗ EXE path not found or invalid: {exePath}");
+            }
+            
+            // Step 3: Fallback - Try to load icon from file if EXE extraction failed
+            var possiblePaths = new[]
+            {
+                System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Icon.ico"),
+                System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "icon.ico"),
+                System.IO.Path.Combine(AppContext.BaseDirectory, iconpath),
+                System.IO.Path.GetFullPath(iconpath)
+            };
+            
+            bool iconSet = false;
+            string successPath = null;
+            
+            foreach (var path in possiblePaths)
+            {
+                try
+                {
+                    if (System.IO.File.Exists(path))
+                    {
+                        // Use absolute path for setting icon
+                        var absolutePath = System.IO.Path.GetFullPath(path);
+                        
+                        // Use AppWindow.SetIcon (WinUI 3 method)
+                        appWindow.SetIcon(absolutePath);
+                        
+                        // Also try to extract icons from the .ico file
+                        if (ExtractIconEx(absolutePath, 0, out IntPtr hIconLarge, out IntPtr hIconSmall, 1) != IntPtr.Zero)
+                        {
+                            if (hIconLarge != IntPtr.Zero)
+                            {
+                                SendMessage(hWnd, WM_SETICON, (IntPtr)ICON_BIG, hIconLarge);
+                            }
+                            if (hIconSmall != IntPtr.Zero)
+                            {
+                                SendMessage(hWnd, WM_SETICON, (IntPtr)ICON_SMALL, hIconSmall);
+                            }
+                            System.Diagnostics.Debug.WriteLine("✓ Win32 WM_SETICON sent successfully from .ico file");
+                        }
+                        
+                        successPath = absolutePath;
+                        iconSet = true;
+                        break;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"✗ Failed to set icon from path: {ex.Message}");
+                }
+            }
+            
+            if (iconSet)
+            {
+                System.Diagnostics.Debug.WriteLine($"✓ Window icon set successfully: {successPath}");
+                System.Diagnostics.Debug.WriteLine($"   Icon file size: {new System.IO.FileInfo(successPath).Length} bytes");
+            }
+            
+            // Set the Window Title
+            if (appWindow.Title == "WinUI Desktop" || string.IsNullOrEmpty(appWindow.Title))
+            {
+                appWindow.Title = "Emerald Launcher";
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"✗ Exception setting window icon: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"   Stack trace: {ex.StackTrace}");
+        }
+#else
+        System.Diagnostics.Debug.WriteLine("✗ SetWindowIcon is not supported on this platform (not WINDOWS)");
 #endif
     }
     /// <summary>

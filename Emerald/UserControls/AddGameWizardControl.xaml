@@ -27,7 +27,7 @@
         </Grid.ColumnDefinitions>
         <TextBox
                     Grid.Column="0"
-                    PlaceholderText="Search versions..."
+                    PlaceholderText="{helpers:Localize KeyName=SearchVersions}"
                     Text="{Binding VersionSearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
         <ComboBox
                     Grid.Column="1"
@@ -60,17 +60,17 @@
             Visibility="{Binding AddGameWizardStep, Mode=OneWay, Converter={StaticResource StepToVisibilityConverter}, ConverterParameter=1}">
       <StackPanel Spacing="16">
         <TextBox
-                    Header="Instance Name"
-                    PlaceholderText="Enter a unique name"
+                    Header="{helpers:Localize KeyName=InstanceName}"
+                    PlaceholderText="{helpers:Localize KeyName=EnterUniqueName}"
                     Text="{Binding NewGameName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
         <ComboBox
                     x:Name="ModLoaderTypeComboBox"
-                    Header="Mod Loader Type (Optional)"
+                    Header="{helpers:Localize KeyName=ModLoaderType}"
                     HorizontalAlignment="Stretch"
                     SelectedIndex="0"
                     SelectionChanged="ModLoaderType_SelectionChanged">
-          <ComboBoxItem Content="Vanilla (No mods)" Tag="Vanilla" />
+          <ComboBoxItem Content="{helpers:Localize KeyName=VanillaNoMods}" Tag="Vanilla" />
           <ComboBoxItem Content="Fabric" Tag="Fabric" />
           <ComboBoxItem Content="Forge" Tag="Forge" />
           <ComboBoxItem Content="Quilt" Tag="Quilt" />
@@ -85,7 +85,7 @@
 
         <ListView
                     x:Name="ModLoaderVersionListView"
-                    Header="Mod Loader Version"
+                    Header="{helpers:Localize KeyName=ModLoaderVersion}"
                     ItemsSource="{Binding AvailableModLoaders}"
                     SelectedItem="{Binding SelectedModLoader, Mode=TwoWay}"
                     SelectionMode="Single"
