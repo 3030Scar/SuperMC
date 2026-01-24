@@ -379,7 +379,7 @@ public partial class GamesPageViewModel : ObservableObject
             if (account == null)
             {
                 _logger.LogWarning("No account available, triggering AccountRequired event");
-                _notificationService.Warning("NoAccount", "Please add an account first");
+                _notificationService.Warning("NoAccount".Localize(), "NoAccountDescription".Localize());
                 AccountRequired?.Invoke(this, EventArgs.Empty);
                 return;
             }

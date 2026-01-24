@@ -899,7 +899,9 @@
     <value>不同 Minecraft 版本的 Java 要求</value>
   </data>
   <data name="JavaRequirementsMessage" xml:space="preserve">
-    <value>• Minecraft 1.7.10 - 1.16.5: Java 8&#x0a;• Minecraft 1.17.x: Java 16&#x0a;• Minecraft 1.18+: Java 17</value>
+    <value>• Minecraft 1.7.10 - 1.16.5: Java 8
+• Minecraft 1.17.x: Java 16
+• Minecraft 1.18+: Java 17</value>
   </data>
   <data name="Yes" xml:space="preserve">
     <value>是</value>
@@ -948,5 +950,26 @@
   </data>
   <data name="ConfirmDelete" xml:space="preserve">
     <value>确认删除</value>
+  </data>
+  <data name="NoAccount" xml:space="preserve">
+    <value>没有账户</value>
+  </data>
+  <data name="NoAccountDescription" xml:space="preserve">
+    <value>您需要登录账户才能启动游戏。您是否要前往账户页面添加账户？</value>
+  </data>
+  <data name="GoToAccounts" xml:space="preserve">
+    <value>前往账户</value>
+  </data>
+  <data name="Platform" xml:space="preserve">
+    <value>平台</value>
+  </data>
+  <data name="DataFolder" xml:space="preserve">
+    <value>数据文件夹</value>
+  </data>
+  <data name="ProjectDeclaration" xml:space="preserve">
+    <value>项目声明</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>刷新</value>
   </data>
 </root>

@@ -118,178 +118,178 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AccessToken" xml:space="preserve">
-    <value>Access token</value>
+    <value>访问令牌</value>
   </data>
   <data name="AccountDetails" xml:space="preserve">
-    <value>Account Details</value>
+    <value>账户详情</value>
   </data>
   <data name="Accounts" xml:space="preserve">
-    <value>Accounts</value>
+    <value>账户</value>
   </data>
   <data name="AccountType" xml:space="preserve">
-    <value>Account Type</value>
+    <value>账户类型</value>
   </data>
   <data name="Add" xml:space="preserve">
-    <value>Add</value>
+    <value>添加</value>
   </data>
   <data name="All" xml:space="preserve">
-    <value>All</value>
+    <value>全部</value>
   </data>
   <data name="AuthWindowshello" xml:space="preserve">
-    <value>Authenticating using Windows Hello...</value>
+    <value>正在使用 Windows Hello 进行身份验证...</value>
   </data>
   <data name="BegLogIn" xml:space="preserve">
-    <value>Please Login</value>
+    <value>请登录</value>
   </data>
   <data name="BegVer" xml:space="preserve">
-    <value>Please enter a version</value>
+    <value>请输入版本</value>
   </data>
   <data name="Changelogs" xml:space="preserve">
-    <value>Changelogs</value>
+    <value>更新日志</value>
   </data>
   <data name="ChooseAccount" xml:space="preserve">
-    <value>Choose an account</value>
+    <value>选择账户</value>
   </data>
   <data name="ChooseAVersion" xml:space="preserve">
-    <value>Choose a version</value>
+    <value>选择版本</value>
   </data>
   <data name="Clear" xml:space="preserve">
-    <value>Clear</value>
+    <value>清除</value>
   </data>
   <data name="ClearAll" xml:space="preserve">
-    <value>Clear All</value>
+    <value>全部清除</value>
   </data>
   <data name="ConfigureOptifine" xml:space="preserve">
-    <value>Configure Optifine</value>
+    <value>配置 Optifine</value>
   </data>
   <data name="CreateOldSettingsBackup" xml:space="preserve">
-    <value>Create a backup of the old settings</value>
+    <value>创建旧设置的备份</value>
   </data>
   <data name="DeviceCode" xml:space="preserve">
-    <value>Using DeviceCode API</value>
+    <value>使用 DeviceCode API</value>
   </data>
   <data name="Discord" xml:space="preserve">
     <value>Discord</value>
   </data>
   <data name="Download" xml:space="preserve">
-    <value>Download</value>
+    <value>下载</value>
   </data>
   <data name="Downloading" xml:space="preserve">
-    <value>Downloading</value>
+    <value>正在下载</value>
   </data>
   <data name="Duplicate" xml:space="preserve">
-    <value>Duplicate</value>
+    <value>复制</value>
   </data>
   <data name="EmbededView" xml:space="preserve">
-    <value>Using an embeded webview</value>
+    <value>使用嵌入式网页视图</value>
   </data>
   <data name="Empty" xml:space="preserve">
-    <value>Empty</value>
+    <value>空</value>
   </data>
   <data name="Error" xml:space="preserve">
-    <value>Error</value>
+    <value>错误</value>
   </data>
   <data name="Finish" xml:space="preserve">
-    <value>Finish!</value>
+    <value>完成！</value>
   </data>
   <data name="GameIsRunning" xml:space="preserve">
-    <value>Game is running...</value>
+    <value>游戏正在运行...</value>
   </data>
   <data name="GetFabric" xml:space="preserve">
-    <value>Get Fabric</value>
+    <value>获取 Fabric</value>
   </data>
   <data name="GetMods" xml:space="preserve">
-    <value>Get Mods</value>
+    <value>获取模组</value>
   </data>
   <data name="GettingFabric" xml:space="preserve">
-    <value>Getting Fabric</value>
+    <value>正在获取 Fabric</value>
   </data>
   <data name="GettingInheritedVersion" xml:space="preserve">
-    <value>Getting inherited version...</value>
+    <value>正在获取继承版本...</value>
   </data>
   <data name="GettingMods" xml:space="preserve">
-    <value>Getting Mods</value>
+    <value>正在获取模组</value>
   </data>
   <data name="GettingOptifine" xml:space="preserve">
-    <value>Getting Optifine...</value>
+    <value>正在获取 Optifine...</value>
   </data>
   <data name="GettingVers" xml:space="preserve">
-    <value>Getting available versions...</value>
+    <value>正在获取可用版本...</value>
   </data>
   <data name="GetVerFailed" xml:space="preserve">
-    <value>Failed to get the version</value>
+    <value>获取版本失败</value>
   </data>
   <data name="GoodEvening" xml:space="preserve">
-    <value>Good Evening</value>
+    <value>晚上好</value>
   </data>
   <data name="GoodLuck" xml:space="preserve">
-    <value>Good Luck</value>
+    <value>祝你好运</value>
   </data>
   <data name="GoodMorning" xml:space="preserve">
-    <value>Good Morning</value>
+    <value>早上好</value>
   </data>
   <data name="GotIt" xml:space="preserve">
-    <value>Got it!</value>
+    <value>知道了！</value>
   </data>
   <data name="GotoLinkAndEnterDeviceCode" xml:space="preserve">
-    <value>Go to {Link} and enter the code below to sign-in</value>
+    <value>前往 {Link} 并输入以下代码以登录</value>
   </data>
   <data name="Home" xml:space="preserve">
-    <value>Home</value>
+    <value>主页</value>
   </data>
   <data name="InitializeCore" xml:space="preserve">
-    <value>Initialize Launcher Core</value>
+    <value>初始化启动器核心</value>
   </data>
   <data name="Latest" xml:space="preserve">
-    <value>Latest</value>
+    <value>最新</value>
   </data>
   <data name="Launch" xml:space="preserve">
-    <value>Launch!</value>
+    <value>启动！</value>
   </data>
   <data name="LaunchingMinecraft" xml:space="preserve">
-    <value>Launching Minecraft...</value>
+    <value>正在启动 Minecraft...</value>
   </data>
   <data name="LaunchMC" xml:space="preserve">
-    <value>Launch Minecraft</value>
+    <value>启动 Minecraft</value>
   </data>
   <data name="LoadChangeLogs" xml:space="preserve">
-    <value>Load ChangeLogs</value>
+    <value>加载更新日志</value>
   </data>
   <data name="LoadDownloadVers" xml:space="preserve">
-    <value>Load Download Versions</value>
+    <value>加载下载版本</value>
   </data>
   <data name="LoadingChangeLog" xml:space="preserve">
-    <value>Loading ChangeLog</value>
+    <value>正在加载更新日志</value>
   </data>
   <data name="LoadingDownloadVers" xml:space="preserve">
-    <value>Loading Download Versions</value>
+    <value>正在加载下载版本</value>
   </data>
   <data name="LoadingMod" xml:space="preserve">
-    <value>Loading Mod</value>
+    <value>正在加载模组</value>
   </data>
   <data name="LoadMod" xml:space="preserve">
-    <value>Load Mod</value>
+    <value>加载模组</value>
   </data>
   <data name="LoadSettingsFailed" xml:space="preserve">
-    <value>Failed to load the app settings accounts. The version of the setting system is different. You may have recently updated the app. Contact a developer of this app to recover the settings</value>
+    <value>加载应用设置账户失败。设置系统的版本不同。您可能最近更新了应用。请联系此应用的开发者以恢复设置</value>
   </data>
   <data name="Login" xml:space="preserve">
-    <value>Login</value>
+    <value>登录</value>
   </data>
   <data name="LoginWithMicrosoft" xml:space="preserve">
-    <value>Login with Microsoft</value>
+    <value>使用 Microsoft 登录</value>
   </data>
   <data name="Logs" xml:space="preserve">
-    <value>Logs</value>
+    <value>日志</value>
   </data>
   <data name="MainPage_Login" xml:space="preserve">
-    <value>Login</value>
+    <value>登录</value>
   </data>
   <data name="MainPage_txtbxStatus.PlaceholderText" xml:space="preserve">
-    <value>For a better RPC please add a small status!</value>
+    <value>为了更好的 RPC，请添加一个小状态！</value>
   </data>
   <data name="MainPage_txtStatus.Text" xml:space="preserve">
-    <value>Status:</value>
+    <value>状态：</value>
   </data>
   <data name="MCBedrock" xml:space="preserve">
     <value>Minecraft for Windows</value>
@@ -304,340 +304,349 @@
     <value>Minecraft Legends</value>
   </data>
   <data name="MicrosoftAccount" xml:space="preserve">
-    <value>Microsoft Account</value>
+    <value>Microsoft 账户</value>
   </data>
   <data name="MicrosoftOrOffline" xml:space="preserve">
-    <value>Microsoft or offline</value>
+    <value>Microsoft 或离线</value>
   </data>
   <data name="NewAccount" xml:space="preserve">
-    <value>New Account</value>
+    <value>新账户</value>
   </data>
   <data name="NewHere" xml:space="preserve">
-    <value>Looks like you are new here. Shall we go on a quick check out?</value>
+    <value>看起来你是新来的。我们要不要快速浏览一下？</value>
   </data>
   <data name="News" xml:space="preserve">
-    <value>News</value>
+    <value>新闻</value>
   </data>
   <data name="NoNetwork" xml:space="preserve">
-    <value>Seems like you don't have good internet...</value>
+    <value>看起来你的网络不太好...</value>
   </data>
   <data name="NoThanks" xml:space="preserve">
-    <value>No Thanks</value>
+    <value>不，谢谢</value>
   </data>
   <data name="OfflineAccount" xml:space="preserve">
-    <value>Offline account</value>
+    <value>离线账户</value>
   </data>
   <data name="OfflineMode" xml:space="preserve">
-    <value>Offline Mode</value>
+    <value>离线模式</value>
   </data>
   <data name="Options" xml:space="preserve">
-    <value>Options</value>
+    <value>选项</value>
   </data>
   <data name="PickVer" xml:space="preserve">
-    <value>Pick a Version</value>
+    <value>选择版本</value>
   </data>
   <data name="RamFailed" xml:space="preserve">
-    <value>Failed to get the RAM of the device.</value>
+    <value>获取设备内存失败。</value>
     <comment>Rarely Used</comment>
   </data>
   <data name="Ready" xml:space="preserve">
-    <value>Ready</value>
+    <value>准备就绪</value>
   </data>
   <data name="RefreshVerFailed" xml:space="preserve">
-    <value>Failed to get the Minecraft versions</value>
+    <value>获取 Minecraft 版本失败</value>
   </data>
   <data name="RefreshVers" xml:space="preserve">
-    <value>Refresh Versions</value>
+    <value>刷新版本</value>
   </data>
   <data name="Remove" xml:space="preserve">
-    <value>Remove</value>
+    <value>移除</value>
   </data>
   <data name="Retry" xml:space="preserve">
-    <value>Retry</value>
+    <value>重试</value>
   </data>
   <data name="Save" xml:space="preserve">
-    <value>Save</value>
+    <value>保存</value>
   </data>
   <data name="Search" xml:space="preserve">
-    <value>Search</value>
+    <value>搜索</value>
   </data>
   <data name="SearchingStore" xml:space="preserve">
-    <value>Searching Store</value>
+    <value>正在搜索商店</value>
   </data>
   <data name="SearchStore" xml:space="preserve">
-    <value>Search Store</value>
+    <value>搜索商店</value>
   </data>
   <data name="Select" xml:space="preserve">
-    <value>Select</value>
+    <value>选择</value>
   </data>
   <data name="SelectAll" xml:space="preserve">
-    <value>Select All</value>
+    <value>全选</value>
   </data>
   <data name="SelectNone" xml:space="preserve">
-    <value>Select None</value>
+    <value>取消全选</value>
   </data>
   <data name="Settings" xml:space="preserve">
-    <value>Settings</value>
+    <value>设置</value>
   </data>
   <data name="SettingsPage_txtSettings.Text" xml:space="preserve">
-    <value>Settings</value>
+    <value>设置</value>
   </data>
   <data name="SignInWithMS" xml:space="preserve">
-    <value>Sign-in with Microsoft</value>
+    <value>使用 Microsoft 登录</value>
   </data>
   <data name="Store" xml:space="preserve">
-    <value>Store</value>
+    <value>商店</value>
   </data>
   <data name="Sure" xml:space="preserve">
-    <value>Sure!</value>
+    <value>确定！</value>
   </data>
   <data name="SwitchOffline" xml:space="preserve">
-    <value>Switch to offline mode</value>
+    <value>切换到离线模式</value>
   </data>
   <data name="Tasks" xml:space="preserve">
-    <value>Tasks</value>
+    <value>任务</value>
   </data>
   <data name="ThatsIt" xml:space="preserve">
-    <value>That's it! Go to settings for more options</value>
+    <value>就这样！前往设置查看更多选项</value>
   </data>
   <data name="TimeLeft" xml:space="preserve">
-    <value>{Time} left</value>
+    <value>剩余 {Time}</value>
   </data>
   <data name="TypeCustom" xml:space="preserve">
-    <value>Local</value>
+    <value>本地</value>
   </data>
   <data name="TypeOldAlpha" xml:space="preserve">
-    <value>OldAlpha</value>
+    <value>旧 Alpha 版本</value>
   </data>
   <data name="TypeOldBeta" xml:space="preserve">
-    <value>OldBeta</value>
+    <value>旧 Beta 版本</value>
   </data>
   <data name="TypeRelease" xml:space="preserve">
-    <value>Release</value>
+    <value>正式版</value>
   </data>
   <data name="TypeSnapshot" xml:space="preserve">
-    <value>Snapshot</value>
+    <value>快照版</value>
   </data>
   <data name="UnexpectedRestart" xml:space="preserve">
-    <value>Some unexpected thing happend. Please restart the app!</value>
+    <value>发生了意外情况。请重启应用！</value>
   </data>
   <data name="Username" xml:space="preserve">
-    <value>Username</value>
+    <value>用户名</value>
   </data>
   <data name="UsingBrowser" xml:space="preserve">
-    <value>Using the default browser</value>
+    <value>使用默认浏览器</value>
   </data>
   <data name="UUID" xml:space="preserve">
     <value>UUID</value>
   </data>
   <data name="VaniilaOrFabric" xml:space="preserve">
-    <value>Fabric and Vanilla is officially supported</value>
+    <value>官方支持 Fabric 和 Vanilla</value>
   </data>
   <data name="Welcome" xml:space="preserve">
-    <value>Welcome!</value>
+    <value>欢迎！</value>
     <comment>Rarely Used</comment>
   </data>
   <data name="Win32Error" xml:space="preserve">
-    <value>It seems your java setting has problem</value>
+    <value>看起来您的 Java 设置有问题</value>
     <comment>Rarely Used</comment>
   </data>
   <data name="WrongRAM" xml:space="preserve">
-    <value>Invalid RAM</value>
+    <value>无效的内存</value>
     <comment>Rarely Used</comment>
   </data>
   <data name="About" xml:space="preserve">
-    <value>About</value>
+    <value>关于</value>
   </data>
   <data name="AccentColor" xml:space="preserve">
-    <value>Accent color</value>
+    <value>强调色</value>
   </data>
   <data name="AdvancedMinecraftSettings" xml:space="preserve">
-    <value>Advanced Settings</value>
+    <value>高级设置</value>
   </data>
   <data name="Appearance" xml:space="preserve">
-    <value>Appearance</value>
+    <value>外观</value>
   </data>
   <data name="AssetsCheck" xml:space="preserve">
-    <value>Assets check</value>
+    <value>资源检查</value>
   </data>
   <data name="BuildType" xml:space="preserve">
-    <value>Build type</value>
+    <value>构建类型</value>
+  </data>
+  <data name="Platform" xml:space="preserve">
+    <value>平台</value>
+  </data>
+  <data name="DataFolder" xml:space="preserve">
+  <value>数据文件夹</value>
+  </data>
+  <data name="ProjectDeclaration" xml:space="preserve">
+  <value>项目声明</value>
   </data>
   <data name="CheckForUpdates" xml:space="preserve">
-    <value>Check for updates</value>
+    <value>检查更新</value>
   </data>
   <data name="Colorful" xml:space="preserve">
-    <value>Colorful</value>
+    <value>彩色</value>
   </data>
   <data name="ColorMode" xml:space="preserve">
-    <value>Color Mode</value>
+    <value>颜色模式</value>
   </data>
   <data name="ColorModeDescription" xml:space="preserve">
-    <value>Choose your color</value>
+    <value>选择你的颜色</value>
   </data>
   <data name="Contribute" xml:space="preserve">
-    <value>Contribute</value>
+    <value>贡献</value>
   </data>
   <data name="CopyVersion" xml:space="preserve">
-    <value>Copy version</value>
+    <value>复制版本</value>
   </data>
   <data name="CreateAColor" xml:space="preserve">
-    <value>Create a color</value>
+    <value>创建颜色</value>
   </data>
   <data name="CreateBackup" xml:space="preserve">
-    <value>Create Backup</value>
+    <value>创建备份</value>
   </data>
   <data name="Credits" xml:space="preserve">
-    <value>Credits</value>
+    <value>致谢</value>
   </data>
   <data name="CreditsDescription" xml:space="preserve">
-    <value>Respect...</value>
+    <value>致敬...</value>
   </data>
   <data name="CustomColor" xml:space="preserve">
-    <value>Custom color</value>
+    <value>自定义颜色</value>
   </data>
   <data name="CustomColors" xml:space="preserve">
-    <value>Custom colors</value>
+    <value>自定义颜色</value>
   </data>
   <data name="Dark" xml:space="preserve">
-    <value>Dark</value>
+    <value>深色</value>
   </data>
   <data name="Default" xml:space="preserve">
-    <value>Default</value>
+    <value>默认</value>
   </data>
   <data name="Delete" xml:space="preserve">
-    <value>Delete</value>
+    <value>删除</value>
   </data>
   <data name="DownloadSettings" xml:space="preserve">
-    <value>Download Settings</value>
+    <value>下载设置</value>
   </data>
   <data name="DownloadSettingsDescription" xml:space="preserve">
-    <value>Optional. Recommended to turn these on</value>
+    <value>可选。建议开启这些选项</value>
   </data>
   <data name="GameLogs" xml:space="preserve">
-    <value>Read game logs</value>
+    <value>读取游戏日志</value>
   </data>
   <data name="GameLogsDescription" xml:space="preserve">
-    <value>For debug perposes</value>
+    <value>用于调试目的</value>
   </data>
   <data name="General" xml:space="preserve">
-    <value>General</value>
+    <value>常规</value>
   </data>
   <data name="Github" xml:space="preserve">
     <value>Github</value>
   </data>
   <data name="HashCheck" xml:space="preserve">
-    <value>Hash check</value>
+    <value>哈希检查</value>
   </data>
   <data name="JVMArgs" xml:space="preserve">
-    <value>JVM Arguments</value>
+    <value>JVM 参数</value>
   </data>
   <data name="JVMArgsDescription" xml:space="preserve">
-    <value>For Endermans!</value>
+    <value>给末影人用的！</value>
   </data>
   <data name="Light" xml:space="preserve">
-    <value>Light</value>
+    <value>浅色</value>
   </data>
   <data name="Links" xml:space="preserve">
-    <value>Links</value>
+    <value>链接</value>
   </data>
   <data name="LinksDescription" xml:space="preserve">
-    <value>Keep up with the latest updates</value>
+    <value>关注最新更新</value>
   </data>
   <data name="MCasAdmin" xml:space="preserve">
-    <value>Launch minecraft as admin</value>
+    <value>以管理员身份启动 Minecraft</value>
   </data>
   <data name="MCasAdminDescription" xml:space="preserve">
-    <value>Do this at your own risk!</value>
+    <value>风险自负！</value>
   </data>
   <data name="MicaType" xml:space="preserve">
-    <value>Mica Type</value>
+    <value>Mica 类型</value>
   </data>
   <data name="MicaTypeDescription" xml:space="preserve">
-    <value>Normal Mica or Mica Alt (Tabbed)</value>
+    <value>普通 Mica 或 Mica Alt（选项卡式）</value>
   </data>
   <data name="MinecraftPath" xml:space="preserve">
-    <value>Minecraft Path</value>
+    <value>Minecraft 路径</value>
   </data>
   <data name="MinecraftPathDescription" xml:space="preserve">
-    <value>The path of the minecraft client</value>
+    <value>Minecraft 客户端的路径</value>
   </data>
   <data name="MinecraftSettings" xml:space="preserve">
-    <value>Minecraft Settings</value>
+    <value>Minecraft 设置</value>
   </data>
   <data name="More" xml:space="preserve">
-    <value>More</value>
+    <value>更多</value>
   </data>
   <data name="MoreVerInfo" xml:space="preserve">
-    <value>More version info</value>
+    <value>更多版本信息</value>
   </data>
   <data name="NavIconStyle" xml:space="preserve">
-    <value>Navigation Buttons Icon Style</value>
+    <value>导航按钮图标样式</value>
   </data>
   <data name="NavIconStyleDescription" xml:space="preserve">
-    <value>Select a beautiful icons set for your sidebar</value>
+    <value>为侧边栏选择一个漂亮的图标集</value>
   </data>
   <data name="NoColor" xml:space="preserve">
-    <value>No color</value>
+    <value>无颜色</value>
   </data>
   <data name="RAM" xml:space="preserve">
-    <value>Memory</value>
+    <value>内存</value>
   </data>
   <data name="RAMDescription" xml:space="preserve">
-    <value>The allocated memory of the minecraft client</value>
+    <value>Minecraft 客户端分配的内存</value>
   </data>
   <data name="SettingsBackups" xml:space="preserve">
-    <value>Settings Backups</value>
+    <value>设置备份</value>
   </data>
   <data name="SettingsBackupsDescription" xml:space="preserve">
-    <value>Create, delete, view and try to load backups of your settings</value>
+    <value>创建、删除、查看并尝试加载设置的备份</value>
   </data>
   <data name="SystemDefault" xml:space="preserve">
-    <value>System Default</value>
+    <value>系统默认</value>
   </data>
   <data name="TryLoad" xml:space="preserve">
-    <value>Try to load</value>
+    <value>尝试加载</value>
   </data>
   <data name="Version" xml:space="preserve">
-    <value>Version</value>
+    <value>版本</value>
   </data>
   <data name="View" xml:space="preserve">
-    <value>View</value>
+    <value>查看</value>
   </data>
   <data name="WindowsHello" xml:space="preserve">
     <value>Windows Hello</value>
   </data>
   <data name="WindowsHelloDescription" xml:space="preserve">
-    <value>Do not create, view, load, delete backups without Windows Hello authentication</value>
+    <value>未经 Windows Hello 身份验证，不得创建、查看、加载、删除备份</value>
   </data>
   <data name="WindowTintColor" xml:space="preserve">
-    <value>Window tint color</value>
+    <value>窗口着色</value>
   </data>
   <data name="WindowTintColorDescription" xml:space="preserve">
-    <value>Show a color overlay behind the app content</value>
+    <value>在应用内容后面显示颜色覆盖层</value>
   </data>
   <data name="WinHelloChangeFailed" xml:space="preserve">
-    <value>Unable to change the setting because you failed to authenticate with Windows Hello</value>
+    <value>无法更改设置，因为您未能通过 Windows Hello 身份验证</value>
   </data>
   <data name="Downloads" xml:space="preserve">
     <value/>
   </data>
   <data name="Followers" xml:space="preserve">
-    <value>Followers</value>
+    <value>关注者</value>
   </data>
   <data name="MergeAccount" xml:space="preserve">
-    <value>Merge Account</value>
+    <value>合并账户</value>
   </data>
   <data name="MergeMsAcExistingWithNew" xml:space="preserve">
-    <value>{Count} Microsoft account with same UUID already exist(s) in the accounts. Do you want to merge them together?</value>
+    <value>账户中已存在 {Count} 个具有相同 UUID 的 Microsoft 账户。您想将它们合并在一起吗？</value>
   </data>
   <data name="AutoLogin" xml:space="preserve">
-    <value>Auto login</value>
+    <value>自动登录</value>
   </data>
   <data name="AutoLoginDescription" xml:space="preserve">
-    <value>Automatically tries to login with the most recent account at startup</value>
+    <value>启动时自动尝试使用最近的账户登录</value>
   </data>
   <data name="GeneralSettings" xml:space="preserve">
-    <value>General Settings</value>
+    <value>常规设置</value>
   </data>
 </root>

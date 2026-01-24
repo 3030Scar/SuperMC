@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -859,6 +859,98 @@
   <data name="GameFolderDoesNotExist" xml:space="preserve">
     <value>Game folder does not exist</value>
   </data>
+  <data name="Java" xml:space="preserve">
+    <value>Java</value>
+  </data>
+  <data name="JavaRuntime" xml:space="preserve">
+    <value>Java Runtime</value>
+  </data>
+  <data name="JavaAutoDetect" xml:space="preserve">
+    <value>Java Auto Detect</value>
+  </data>
+  <data name="JavaAutoDetectDescription" xml:space="preserve">
+    <value>Java Auto Detec tDescription</value>
+  </data>
+  <data name="CustomJavaPath" xml:space="preserve">
+    <value>Custom Java Path</value>
+  </data>
+  <data name="CustomJavaPathDescription" xml:space="preserve">
+    <value>Custom Java Path Description</value>
+  </data>
+  <data name="Browse" xml:space="preserve">
+    <value>Browse</value>
+  </data>
+  <data name="DetectedJavaInstallations" xml:space="preserve">
+    <value>Detected Java Installations</value>
+  </data>
+  <data name="InstalledJavaVersions" xml:space="preserve">
+    <value>Installed Java Versions</value>
+  </data>
+  <data name="NoJavaFound" xml:space="preserve">
+    <value>No Java Found</value>
+  </data>
+  <data name="DownloadJava" xml:space="preserve">
+    <value>Download Java</value>
+  </data>
+  <data name="JavaRequirements" xml:space="preserve">
+    <value>Java Requirements</value>
+  </data>
+  <data name="JavaRequirementsTitle" xml:space="preserve">
+    <value>Java Requirements Title</value>
+  </data>
+  <data name="JavaRequirementsMessage" xml:space="preserve">
+    <value>• Minecraft 1.7.10 - 1.16.5: Java 8
+• Minecraft 1.17.x: Java 16
+• Minecraft 1.18+: Java 17</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Success" xml:space="preserve">
+    <value>Success</value>
+  </data>
+  <data name="ManageYourAccounts" xml:space="preserve">
+    <value>Manage Your Accounts</value>
+  </data>
+  <data name="AddAccount" xml:space="preserve">
+    <value>Add Account</value>
+  </data>
+  <data name="YourAccounts" xml:space="preserve">
+    <value>YourAccounts</value>
+  </data>
+  <data name="NoAccounts" xml:space="preserve">
+    <value>No Accounts</value>
+  </data>
+  <data name="AddAccountToGetStarted" xml:space="preserve">
+    <value>Add Account To Get Started</value>
+  </data>
+  <data name="AddOfflineAccount" xml:space="preserve">
+    <value>Add Offline Account</value>
+  </data>
+  <data name="EnterUsername" xml:space="preserve">
+    <value>Enter Username</value>
+  </data>
+  <data name="LastUsed" xml:space="preserve">
+    <value>Last Used</value>
+  </data>
+  <data name="Use" xml:space="preserve">
+    <value>Use</value>
+  </data>
+  <data name="CopyPath" xml:space="preserve">
+    <value>Copy Path</value>
+  </data>
+  <data name="ChangePath" xml:space="preserve">
+    <value>Change Path</value>
+  </data>
+  <data name="ConfirmDelete" xml:space="preserve">
+    <value>Confirm Delete</value>
+  </data>
   <data name="NoAccount" xml:space="preserve">
     <value>No Account Found</value>
   </data>
@@ -867,5 +959,17 @@
   </data>
   <data name="GoToAccounts" xml:space="preserve">
     <value>Go to Accounts</value>
+  </data>
+  <data name="Platform" xml:space="preserve">
+    <value>Platform</value>
+  </data>
+  <data name="DataFolder" xml:space="preserve">
+    <value>Data Folder</value>
+  </data>
+  <data name="ProjectDeclaration" xml:space="preserve">
+    <value>Project Declaration</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Refresh</value>
   </data>
 </root>

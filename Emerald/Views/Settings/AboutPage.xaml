@@ -67,7 +67,7 @@
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}">
                 <Run Text="SuperMC"/>
                 <LineBreak/>
-                <Run Text="A swift Minecraft launcher made using modern .NET technologies."/>
+                <Run Text="一款使用 C# 与现代 .NET 技术打造的快速《我的世界》启动器，为 SuperMC 服务器玩家打造省心且舒适的游戏环境。"/>
             </TextBlock>
 
             <!-- Project Declaration -->
@@ -79,8 +79,8 @@
                     CornerRadius="8"
                     Padding="16">
                     <StackPanel Spacing="12">
-                        <TextBlock 
-                            Text="{helpers:Localize KeyName=ProjectDeclaration}" 
+                        <TextBlock
+                            Text="{helpers:Localize KeyName=ProjectDeclaration}"
                             Style="{StaticResource SubtitleTextBlockStyle}"
                             FontWeight="SemiBold"/>
                         
