@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -25,10 +26,15 @@ public class AccountService : IAccountService
     private readonly ObservableCollection<EAccount> _accounts;
     private JELoginHandler? _loginHandler;
     private IPublicClientApplication? _msalApp;
+    private MSession? _currentSession;
+    private EAccount? _currentAccount;
 
     private const string ACCOUNTS_SETTINGS_KEY = "MinecraftAccounts";
 
     public ObservableCollection<EAccount> Accounts => _accounts;
+    public MSession? CurrentSession => _currentSession;
+    public EAccount? CurrentAccount => _currentAccount;
+    public bool IsMicrosoftLoginAvailable => _loginHandler != null;
 
     public AccountService(ILogger<AccountService> logger, IBaseSettingsService settingsService)
     {
@@ -53,11 +59,11 @@ public class AccountService : IAccountService
             // Initialize MSAL application for Microsoft login
             _msalApp = await MsalClientHelper.BuildApplicationWithCache(clientId);
 
-            // Initialize login handler with MSAL OAuth provider
+            // Use MSAL's built-in account cache for persistence
+            // This will persist accounts between sessions
             _loginHandler = new JELoginHandlerBuilder()
                 .WithLogger(_logger)
                 .WithOAuthProvider(new MsalCodeFlowProvider(_msalApp))
-                .WithAccountManager(new InMemoryXboxGameAccountManager(JEGameAccount.FromSessionStorage))
                 .Build();
 
             _logger.LogInformation("AccountService initialized successfully with Microsoft login support");
@@ -78,47 +84,21 @@ public class AccountService : IAccountService
             // Clear current accounts
             _accounts.Clear();
 
-            // ALWAYS load stored offline accounts (no LoginHandler needed)
+            // Load all stored accounts (both offline and Microsoft)
             var storedAccounts = _settingsService.Get<List<EAccount>>(ACCOUNTS_SETTINGS_KEY, new List<EAccount>());
             _logger.LogInformation("Found {Count} stored accounts in settings", storedAccounts.Count);
 
-            // Add all offline accounts
-            var offlineAccounts = storedAccounts.Where(acc => acc.Type == AccountType.Offline).ToList();
-            _accounts.AddRange(offlineAccounts);
-            _logger.LogInformation("Loaded {Count} offline accounts", offlineAccounts.Count);
-
-            // Only load Microsoft accounts if LoginHandler is initialized
-            if (_loginHandler != null)
+            // Add all stored accounts (offline and Microsoft)
+            foreach (var account in storedAccounts)
             {
-                try
-                {
-                    // Get online accounts from MSAL
-                    var onlineAccounts = _loginHandler.AccountManager.GetAccounts().Select(x => x as JEGameAccount);
-                    _logger.LogInformation("Found {Count} online accounts from MSAL", onlineAccounts.Count());
-
-                    // Add any new online accounts that aren't in storage
-                    foreach (var onlineAccount in onlineAccounts)
-                    {
-                        if (!_accounts.Any(acc => acc.UniqueId == onlineAccount.Identifier && acc.Type == AccountType.Microsoft))
-                        {
-                            var newAccount = new EAccount(onlineAccount.Profile?.Username, AccountType.Microsoft, onlineAccount.Profile?.UUID, onlineAccount.Identifier);
-                            newAccount.LastUsed = onlineAccount.LastAccess;
-
-                            _accounts.Add(newAccount);
-
-                            _logger.LogInformation("Added new Microsoft account: {Identifier}", onlineAccount.Identifier);
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Failed to load Microsoft accounts, but offline accounts are still available");
-                }
+                _accounts.Add(account);
+                _logger.LogDebug("Loaded account: {Name} ({Type})", account.Name, account.Type);
             }
-            else
-            {
-                _logger.LogInformation("LoginHandler not initialized. Only offline accounts are available.");
-            }
+
+            var offlineCount = storedAccounts.Count(acc => acc.Type == AccountType.Offline);
+            var microsoftCount = storedAccounts.Count(acc => acc.Type == AccountType.Microsoft);
+            _logger.LogInformation("Loaded {OfflineCount} offline accounts and {MicrosoftCount} Microsoft accounts", 
+                offlineCount, microsoftCount);
 
             _logger.LogInformation("Successfully loaded {Count} total accounts", _accounts.Count);
         }
@@ -166,7 +146,7 @@ public class AccountService : IAccountService
         {
             _logger.LogInformation("Starting Microsoft account sign-in");
 
-            if (_loginHandler == null)
+            if (_loginHandler == null || _msalApp == null)
             {
                 throw new InvalidOperationException("LoginHandler not initialized. Call InitializeAsync first.");
             }
@@ -175,7 +155,49 @@ public class AccountService : IAccountService
             var session = await _loginHandler.AuthenticateInteractively();
 
             _logger.LogInformation("Successfully signed in Microsoft account: {Username}", session.Username);
-            await LoadAllAccountsAsync();
+            
+            // Get MSAL account identifier for storage
+            var msalAccounts = await _msalApp.GetAccountsAsync();
+            var msalAccount = msalAccounts.FirstOrDefault();
+            var msalAccountId = msalAccount?.HomeAccountId?.Identifier ?? session.UUID;
+            
+            _logger.LogInformation("MSAL Account ID: {MsalAccountId}", msalAccountId);
+            
+            // Check if account already exists
+            var existingAccount = _accounts.FirstOrDefault(acc => 
+                acc.UUID == session.UUID && acc.Type == AccountType.Microsoft);
+            
+            if (existingAccount != null)
+            {
+                // Update existing account
+                existingAccount.LastUsed = DateTime.UtcNow;
+                existingAccount.UniqueId = msalAccountId;
+                existingAccount.AccessToken = session.AccessToken;
+                existingAccount.TokenExpiration = DateTime.UtcNow.AddHours(23);
+                _logger.LogInformation("Updated existing Microsoft account: {Username}", session.Username);
+                
+                _currentSession = session;
+                _currentAccount = existingAccount;
+            }
+            else
+            {
+                // Create new EAccount for the Microsoft account and add to collection
+                var newAccount = new EAccount(session.Username, AccountType.Microsoft, session.UUID, msalAccountId);
+                newAccount.LastUsed = DateTime.UtcNow;
+                newAccount.AccessToken = session.AccessToken;
+                newAccount.TokenExpiration = DateTime.UtcNow.AddHours(23);
+                _accounts.Add(newAccount);
+                _logger.LogInformation("Added new Microsoft account to collection: {Username} with MSAL ID: {MsalId}", session.Username, msalAccountId);
+                
+                _currentSession = session;
+                _currentAccount = newAccount;
+            }
+            
+            // Save accounts to persist the new Microsoft account
+            SaveAccounts();
+            
+            _logger.LogInformation("Set current account to: {Username}", session.Username);
+            
             return;
         }
         catch (Exception ex)
@@ -190,6 +212,9 @@ public class AccountService : IAccountService
         try
         {
             _logger.LogInformation("Removing account: {Name} ({Type})", account.Name, account.Type);
+
+            // Check if this is the current account
+            bool isCurrentAccount = _currentAccount != null && _currentAccount.UUID == account.UUID;
 
             if (account.Type == AccountType.Microsoft && _loginHandler != null)
             {
@@ -206,6 +231,14 @@ public class AccountService : IAccountService
 
             // Remove from collection
             _accounts.Remove(account);
+
+            // If this was the current account, or if no accounts left, clear current session
+            if (isCurrentAccount || _accounts.Count == 0)
+            {
+                _currentSession = null;
+                _currentAccount = null;
+                _logger.LogInformation("Cleared current session and account");
+            }
 
             // Save updated accounts
             SaveAccounts();
@@ -241,20 +274,44 @@ public class AccountService : IAccountService
             }
             else if (account.Type == AccountType.Microsoft)
             {
-                if (_loginHandler == null)
+                if (_loginHandler == null || _msalApp == null)
                 {
                     throw new InvalidOperationException("LoginHandler not initialized. Call InitializeAsync first.");
                 }
 
-                var accounts = _loginHandler.AccountManager.GetAccounts().Select(x => x as JEGameAccount);
-                var selectedAccount = accounts.FirstOrDefault(acc => acc?.Profile?.UUID == account.UUID);
-
-                if (selectedAccount == null)
+                // First, check if we have a valid cached token
+                if (account.HasValidToken)
                 {
-                    throw new InvalidOperationException($"Microsoft account '{account.Name}' not found in login handler");
+                    _logger.LogInformation("Using cached token for {Name}, expires at {Expiration}", 
+                        account.Name, account.TokenExpiration);
+                    session = new MSession(account.Name, account.AccessToken, account.UUID);
+                }
+                else
+                {
+                    _logger.LogInformation("No valid cached token for {Name}, performing authentication", account.Name);
+                    
+                    // Perform interactive authentication
+                    session = await _loginHandler.AuthenticateInteractively();
+                    
+                    _logger.LogInformation("Authentication successful for Microsoft account: {Name}", session.Username);
+                    
+                    // Update account information
+                    account.Name = session.Username;
+                    account.UUID = session.UUID;
+                    account.AccessToken = session.AccessToken;
+                    // Set token expiration to 23 hours from now (typical Xbox token lifetime is 24 hours)
+                    account.TokenExpiration = DateTime.UtcNow.AddHours(23);
+                    
+                    // Update MSAL account ID
+                    var msalAccounts = await _msalApp.GetAccountsAsync();
+                    var msalAccount = msalAccounts.FirstOrDefault();
+                    if (msalAccount != null)
+                    {
+                        account.UniqueId = msalAccount.HomeAccountId?.Identifier;
+                        _logger.LogInformation("Updated MSAL account ID to: {MsalId}", account.UniqueId);
+                    }
                 }
 
-                session = await _loginHandler.Authenticate(selectedAccount);
                 _logger.LogInformation("Authenticated Microsoft account: {Name}", account.Name);
             }
             else
@@ -264,7 +321,12 @@ public class AccountService : IAccountService
 
             // Update last used time
             account.LastUsed = DateTime.UtcNow;
-             SaveAccounts();
+            
+            // Set as current session and account
+            _currentSession = session;
+            _currentAccount = account;
+            
+            SaveAccounts();
 
             return session;
         }
@@ -296,6 +358,33 @@ public class AccountService : IAccountService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to get most recently used account");
+            return null;
+        }
+    }
+
+    public async Task<MSession?> TryAutoAuthenticateAsync()
+    {
+        try
+        {
+            _logger.LogInformation("Attempting auto-authentication");
+
+            var mostRecent = GetMostRecentlyUsedAccount();
+            if (mostRecent == null)
+            {
+                _logger.LogInformation("No accounts available for auto-authentication");
+                return null;
+            }
+
+            _logger.LogInformation("Auto-authenticating account: {Name} ({Type})", mostRecent.Name, mostRecent.Type);
+            var session = await AuthenticateAccountAsync(mostRecent);
+            _logger.LogInformation("Auto-authentication successful for account: {Name}", mostRecent.Name);
+            
+            // Current session and account are already set in AuthenticateAccountAsync
+            return session;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Auto-authentication failed, user will need to manually login");
             return null;
         }
     }

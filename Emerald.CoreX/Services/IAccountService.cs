@@ -12,6 +12,9 @@ namespace Emerald.CoreX.Services;
 public interface IAccountService
 {
     ObservableCollection<EAccount> Accounts { get; }
+    MSession? CurrentSession { get; }
+    EAccount? CurrentAccount { get; }
+    bool IsMicrosoftLoginAvailable { get; }
     Task LoadAllAccountsAsync();
     void CreateOfflineAccount(string username);
     Task SignInMicrosoftAccountAsync();
@@ -19,4 +22,5 @@ public interface IAccountService
     Task<MSession> AuthenticateAccountAsync(EAccount account);
     EAccount? GetMostRecentlyUsedAccount();
     Task InitializeAsync(string clientId);
+    Task<MSession?> TryAutoAuthenticateAsync();
 }

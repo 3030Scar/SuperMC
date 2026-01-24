@@ -972,4 +972,25 @@
   <data name="Refresh" xml:space="preserve">
     <value>刷新</value>
   </data>
+  <data name="CurrentlyLoggedIn" xml:space="preserve">
+    <value>当前登录的账户</value>
+  </data>
+  <data name="MicrosoftLoginUnavailable" xml:space="preserve">
+    <value>Microsoft 登录不可用</value>
+  </data>
+  <data name="MicrosoftLoginUnavailableDescription" xml:space="preserve">
+    <value>Microsoft 账户登录不可用。此功能需要有效的 MSAL Client ID 配置文件 (MsalClientID.txt)。您仍然可以使用离线账户。</value>
+  </data>
+  <data name="SigningIn" xml:space="preserve">
+    <value>正在等待浏览器登录，期间请勿进行其他操作</value>
+  </data>
+    <data name="Dismiss" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="Info" xml:space="preserve">
+    <value>信息</value>
+  </data>
 </root>

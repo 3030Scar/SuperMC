@@ -165,7 +165,7 @@ public partial class JVM : JSON
 public class App : JSON
 {
     public Appearance Appearance { get; set; } = new();
-    public bool AutoLogin { get; set; }
+    public bool AutoLogin { get; set; } = true;
     public Discord Discord { get; set; } = new();
     public Updates Updates { get; set; } = new();
     public bool AutoClose { get; set; }

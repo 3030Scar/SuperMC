@@ -16,8 +16,17 @@
                 Text="{helpers:Localize KeyName=About}" 
                 Style="{StaticResource TitleTextBlockStyle}" 
                 FontWeight="SemiBold"/>
-            
-            <!-- Version Information -->
+
+      <!-- About Text -->
+      <TextBlock 
+                TextWrapping="Wrap"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                <Run Text="SuperMC"/>
+                <LineBreak/>
+                <Run Text="一款使用 C# 与现代 .NET 技术打造的快速《我的世界》启动器，为 SuperMC 服务器玩家打造省心且舒适的游戏环境。"/>
+      </TextBlock>
+
+      <!-- Version Information -->
             <StackPanel Spacing="8">
                 <TextBlock 
                     Text="{helpers:Localize KeyName=Version}" 
@@ -60,15 +69,6 @@
                     </StackPanel>
                 </Button>
             </StackPanel>
-
-            <!-- About Text -->
-            <TextBlock 
-                TextWrapping="Wrap"
-                Foreground="{ThemeResource TextFillColorSecondaryBrush}">
-                <Run Text="SuperMC"/>
-                <LineBreak/>
-                <Run Text="一款使用 C# 与现代 .NET 技术打造的快速《我的世界》启动器，为 SuperMC 服务器玩家打造省心且舒适的游戏环境。"/>
-            </TextBlock>
 
             <!-- Project Declaration -->
             <StackPanel Spacing="12" Margin="0,16,0,0">

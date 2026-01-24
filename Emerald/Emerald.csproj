@@ -256,4 +256,10 @@
     </Page>
   </ItemGroup>
 
+  <ItemGroup>
+  <None Update="MsalClientID.txt">
+    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+  </None>
+  </ItemGroup>
+
 </Project>

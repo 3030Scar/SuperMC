@@ -4,8 +4,8 @@ using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Emerald.CoreX.Models;
 
@@ -15,23 +15,70 @@ public enum AccountType
     Microsoft
 }
 
-[ObservableObject]
-public partial class EAccount
+public class EAccount : INotifyPropertyChanged
 {
-    [ObservableProperty]
-
     private string _name = string.Empty;
-    [ObservableProperty]
     private AccountType _type;
-
-    [ObservableProperty]
-    private string _UUID = string.Empty;
-
-    [ObservableProperty]
+    private string _uUID = string.Empty;
     private DateTime _lastUsed;
-
-    [ObservableProperty]
     private string _uniqueId = string.Empty;
+    private string _accessToken = string.Empty;
+    private DateTime _tokenExpiration = DateTime.MinValue;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+
+    public string Name
+    {
+        get => _name;
+        set { _name = value; OnPropertyChanged(); }
+    }
+
+    public AccountType Type
+    {
+        get => _type;
+        set { _type = value; OnPropertyChanged(); }
+    }
+
+    public string UUID
+    {
+        get => _uUID;
+        set { _uUID = value; OnPropertyChanged(); }
+    }
+
+    public DateTime LastUsed
+    {
+        get => _lastUsed;
+        set { _lastUsed = value; OnPropertyChanged(); }
+    }
+
+    public string UniqueId
+    {
+        get => _uniqueId;
+        set { _uniqueId = value; OnPropertyChanged(); }
+    }
+
+    /// <summary>
+    /// Stores the access token for Microsoft accounts (for session reuse)
+    /// </summary>
+    public string AccessToken
+    {
+        get => _accessToken;
+        set { _accessToken = value; OnPropertyChanged(); }
+    }
+
+    /// <summary>
+    /// Token expiration time for Microsoft accounts
+    /// </summary>
+    public DateTime TokenExpiration
+    {
+        get => _tokenExpiration;
+        set { _tokenExpiration = value; OnPropertyChanged(); }
+    }
 
     public EAccount() { }
 
@@ -51,4 +98,13 @@ public partial class EAccount
         UniqueId = string.IsNullOrWhiteSpace(uniqueId) ? Guid.NewGuid().ToString() : uniqueId;
         LastUsed = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Check if the stored token is still valid (not expired)
+    /// </summary>
+    [JsonIgnore]
+    public bool HasValidToken => 
+        Type == AccountType.Microsoft && 
+        !string.IsNullOrWhiteSpace(AccessToken) && 
+        TokenExpiration > DateTime.UtcNow.AddMinutes(5); // 5 minutes buffer
 }

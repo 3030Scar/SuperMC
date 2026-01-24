@@ -972,4 +972,25 @@
   <data name="Refresh" xml:space="preserve">
     <value>Refresh</value>
   </data>
+  <data name="CurrentlyLoggedIn" xml:space="preserve">
+    <value>Currently Logged In</value>
+  </data>
+  <data name="MicrosoftLoginUnavailable" xml:space="preserve">
+    <value>Microsoft Login Unavailable</value>
+  </data>
+  <data name="MicrosoftLoginUnavailableDescription" xml:space="preserve">
+    <value>Microsoft account login is not available. This feature requires a valid MSAL Client ID configuration file (MsalClientID.txt). You can still use offline accounts.</value>
+  </data>
+  <data name="SigningIn" xml:space="preserve">
+    <value>Waiting for Signing In</value>
+  </data>
+    <data name="Dismiss" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Info" xml:space="preserve">
+    <value>Info</value>
+  </data>
 </root>

@@ -12,6 +12,56 @@
     mc:Ignorable="d"
     Background="Transparent">
 
+  <Page.Resources>
+        <!-- Show Animation Storyboard -->
+        <Storyboard x:Name="ShowCardStoryboard">
+            <DoubleAnimation 
+                Storyboard.TargetName="CurrentAccountCard"
+                Storyboard.TargetProperty="(UIElement.Opacity)"
+                From="0.0"
+                To="1.0"
+                Duration="0:0:0.3">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut"/>
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation 
+                Storyboard.TargetName="CurrentAccountCard"
+                Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                From="-20"
+                To="0"
+                Duration="0:0:0.3">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut"/>
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+        
+        <!-- Hide Animation Storyboard -->
+        <Storyboard x:Name="HideCardStoryboard" Completed="HideCardStoryboard_Completed">
+            <DoubleAnimation 
+                Storyboard.TargetName="CurrentAccountCard"
+                Storyboard.TargetProperty="(UIElement.Opacity)"
+                From="1.0"
+                To="0.0"
+                Duration="0:0:0.25">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseIn"/>
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation 
+                Storyboard.TargetName="CurrentAccountCard"
+                Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                From="0"
+                To="-20"
+                Duration="0:0:0.25">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseIn"/>
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+    </Page.Resources>
+
   <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -30,9 +80,73 @@
         </StackPanel>
 
         <!-- Content -->
-        <ScrollViewer Grid.Row="1" Padding="16,0,16,16">
+        <ScrollViewer Grid.Row="1" Padding="16,0,16,16" x:Name="ContentScrollViewer">
             <StackPanel Spacing="16">
                 
+                <!-- Current Logged In Account Card -->
+                <Border 
+                    x:Name="CurrentAccountCard"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="16"
+                    Opacity="0"
+                    Visibility="Collapsed">
+                    <Border.RenderTransform>
+                        <TranslateTransform/>
+                    </Border.RenderTransform>
+                    <Border.Shadow>
+                        <ThemeShadow/>
+                    </Border.Shadow>
+                    <StackPanel Spacing="12">
+                        <TextBlock 
+                            Text="{helpers:Localize KeyName=CurrentlyLoggedIn}" 
+                            Style="{StaticResource SubtitleTextBlockStyle}"
+                            FontWeight="SemiBold"/>
+                        
+                        <Grid x:Name="CurrentAccountInfo">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Account Avatar -->
+                            <PersonPicture 
+                                x:Name="CurrentAvatar"
+                                Grid.Column="0"
+                                Width="64"
+                                Height="64"
+                                Margin="0,0,16,0"/>
+
+                            <!-- Account Info -->
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
+                                <TextBlock 
+                                    x:Name="CurrentAccountName"
+                                    Style="{StaticResource TitleTextBlockStyle}"
+                                    FontWeight="SemiBold"/>
+                                
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon 
+                                        x:Name="CurrentAccountTypeIcon"
+                                        FontSize="14"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                    <TextBlock 
+                                        x:Name="CurrentAccountTypeText"
+                                        FontSize="14"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                </StackPanel>
+
+                                <TextBlock 
+                                    x:Name="CurrentAccountUUID"
+                                    FontSize="12"
+                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                    TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
                 <!-- Add Account Section -->
                 <StackPanel Spacing="8">
                     <TextBlock 
@@ -128,6 +242,7 @@
                                         <!-- Action Buttons -->
                                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
                                             <Button 
+                                                x:Name="UseButton"
                                                 Content="{helpers:Localize KeyName=Use}"
                                                 Click="UseAccount_Click"
                                                 Tag="{x:Bind}"
@@ -170,5 +285,29 @@
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>
+        
+        <!-- Loading Overlay -->
+        <Grid 
+            x:Name="LoadingOverlay"
+            Grid.RowSpan="2"
+            Visibility="Collapsed"
+            Background="{ThemeResource LayerOnAcrylicFillColorDefaultBrush}">
+            <StackPanel 
+                VerticalAlignment="Center" 
+                HorizontalAlignment="Center"
+                Spacing="16">
+                <ProgressRing 
+                    x:Name="LoadingRing"
+                    IsActive="True"
+                    Width="48"
+                    Height="48"/>
+                <TextBlock 
+                    x:Name="LoadingText"
+                    Text="{helpers:Localize KeyName=SigningIn}"
+                    Style="{StaticResource SubtitleTextBlockStyle}"
+                    HorizontalAlignment="Center"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Page>

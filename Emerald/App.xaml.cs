@@ -147,7 +147,7 @@ public partial class App : Application
         else
         {
             this.Log().LogWarning("MsalClientID.txt not found, Microsoft login will not be available. Offline accounts will still work.");
-            clientId = "dummy-client-id"; // Use dummy ID for offline-only mode
+            clientId = "651da8de-4bad-4ae1-99ea-f0653c2107e0"; // Use dummy ID for offline-only mode
         }
         
         // Initialize AccountService synchronously
@@ -157,6 +157,39 @@ public partial class App : Application
             {
                 await accountService.InitializeAsync(clientId);
                 this.Log().LogInformation("AccountService initialized successfully");
+                
+                // Load all accounts
+                await accountService.LoadAllAccountsAsync();
+                this.Log().LogInformation("Loaded {Count} accounts", accountService.Accounts.Count);
+                
+                // Only auto-authenticate if AutoLogin is enabled in settings
+                if (SS.Settings.App.AutoLogin)
+                {
+                    this.Log().LogInformation("AutoLogin is enabled, attempting to authenticate last used account");
+                    
+                    var mostRecentAccount = accountService.GetMostRecentlyUsedAccount();
+                    if (mostRecentAccount != null)
+                    {
+                        this.Log().LogInformation("Found most recent account: {Name}, attempting to authenticate", mostRecentAccount.Name);
+                        try
+                        {
+                            var session = await accountService.AuthenticateAccountAsync(mostRecentAccount);
+                            this.Log().LogInformation("Auto-authenticated last used account: {Username}", session.Username);
+                        }
+                        catch (Exception authEx)
+                        {
+                            this.Log().LogWarning(authEx, "Failed to auto-authenticate last used account, user will need to manually login");
+                        }
+                    }
+                    else
+                    {
+                        this.Log().LogInformation("No accounts available for auto-authentication");
+                    }
+                }
+                else
+                {
+                    this.Log().LogInformation("AutoLogin is disabled in settings, skipping auto-authentication");
+                }
             }
             catch (Exception ex)
             {
