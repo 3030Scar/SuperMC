@@ -28,6 +28,9 @@ public partial class GamesPageViewModel : ObservableObject
     private readonly CoreX.Services.IJavaRuntimeService _javaRuntimeService;
 
     public event EventHandler? AccountRequired;
+    
+    // Navigation callback that can be set by the page
+    public Action? NavigateToAccountsAction { get; set; }
 
     [ObservableProperty]
     private ObservableCollection<Game> _games;
@@ -378,8 +381,24 @@ public partial class GamesPageViewModel : ObservableObject
             var account = _accountService.GetMostRecentlyUsedAccount();
             if (account == null)
             {
-                _logger.LogWarning("No account available, triggering AccountRequired event");
+                _logger.LogWarning("No account available, showing dialog");
                 _notificationService.Warning("NoAccount".Localize(), "NoAccountDescription".Localize());
+                
+                // Show dialog and handle navigation
+                var result = await Helpers.MessageBox.Show(
+                    "NoAccount".Localize(),
+                    "NoAccountDescription".Localize(),
+                    Helpers.Enums.MessageBoxButtons.Custom,
+                    "GoToAccounts".Localize(),
+                    "Cancel".Localize());
+
+                if (result == Helpers.Enums.MessageBoxResults.CustomResult1)
+                {
+                    _logger.LogInformation("User clicked 'Go to Accounts', invoking navigation action");
+                    NavigateToAccountsAction?.Invoke();
+                }
+                
+                // Still trigger event for any other listeners
                 AccountRequired?.Invoke(this, EventArgs.Empty);
                 return;
             }

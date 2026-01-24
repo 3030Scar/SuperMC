@@ -122,7 +122,27 @@
 
         
 
-      <Frame x:Name="frame"/>
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        
+        <!-- Server Status Card - Only visible on Home page -->
+        <uc:ServerStatusCard 
+            x:Name="ServerStatusCard"
+            Grid.Row="0" 
+            Margin="24,0,24,12"
+            Visibility="Collapsed">
+          <uc:ServerStatusCard.Transitions>
+            <TransitionCollection>
+              <EntranceThemeTransition FromVerticalOffset="-100" />
+            </TransitionCollection>
+          </uc:ServerStatusCard.Transitions>
+        </uc:ServerStatusCard>
+        
+        <Frame x:Name="frame" Grid.Row="1"/>
+      </Grid>
 
     </NavigationView>
     

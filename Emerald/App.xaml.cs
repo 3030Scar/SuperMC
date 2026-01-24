@@ -63,6 +63,10 @@ public partial class App : Application
         //Settings
         services.AddSingleton<Services.SettingsService>();
         services.AddSingleton<Services.IBaseSettingsService, Services.BaseSettingsService>();
+        
+        //Server Status
+        services.AddSingleton<Services.ServerStatusService>();
+        
         //Notifications
         services.AddSingleton<CoreX.Notifications.INotificationService, CoreX.Notifications.NotificationService>();
 
@@ -87,7 +91,7 @@ public partial class App : Application
         services.AddTransient<ViewModels.NotificationListViewModel>();
 
         //ViewModels
-        services.AddTransient<ViewModels.GamesPageViewModel>();
+        services.AddSingleton<ViewModels.GamesPageViewModel>();
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)

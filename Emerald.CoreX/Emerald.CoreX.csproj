@@ -52,6 +52,7 @@
     <PackageReference Include="CmlLib.Core.Installer.Forge" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="MineStat" />
     <PackageReference Include="Newtonsoft.Json" />
     <PackageReference Include="RestSharp" />
     <PackageReference Include="System.Text.Json" />

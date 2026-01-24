@@ -1,0 +1,156 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Emerald.UserControls.ServerStatusCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Emerald.UserControls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Border 
+        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1"
+        CornerRadius="8"
+        Padding="16"
+        Margin="0,0,0,12">
+        
+        <Grid RowSpacing="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            
+            <Grid.ChildrenTransitions>
+                <TransitionCollection>
+                    <EntranceThemeTransition FromVerticalOffset="20" IsStaggeringEnabled="True" />
+                    <RepositionThemeTransition />
+                </TransitionCollection>
+            </Grid.ChildrenTransitions>
+            
+            <!-- Server Title -->
+            <TextBlock 
+                Grid.Row="0"
+                Text="SuperMC 服务器"
+                Style="{StaticResource SubtitleTextBlockStyle}"
+                FontWeight="SemiBold"/>
+            
+            <!-- Status Indicator -->
+            <StackPanel 
+                Grid.Row="1" 
+                Orientation="Horizontal" 
+                Spacing="8">
+                
+                <Ellipse 
+                    Width="10" 
+                    Height="10" 
+                    VerticalAlignment="Center"
+                    Fill="{x:Bind ViewModel.StatusColor, Mode=OneWay}">
+                    <Ellipse.Transitions>
+                        <TransitionCollection>
+                            <ContentThemeTransition />
+                        </TransitionCollection>
+                    </Ellipse.Transitions>
+                </Ellipse>
+                
+                <TextBlock 
+                    Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
+                    Style="{StaticResource BodyTextBlockStyle}"
+                    VerticalAlignment="Center">
+                    <TextBlock.Transitions>
+                        <TransitionCollection>
+                            <ContentThemeTransition />
+                        </TransitionCollection>
+                    </TextBlock.Transitions>
+                </TextBlock>
+            </StackPanel>
+            
+            <!-- Server Info - Compact Layout -->
+            <StackPanel 
+                Grid.Row="2"
+                Orientation="Horizontal"
+                Spacing="24"
+                Visibility="{x:Bind ViewModel.IsOnline, Mode=OneWay}">
+                
+                <StackPanel.Transitions>
+                    <TransitionCollection>
+                        <EntranceThemeTransition FromVerticalOffset="30" />
+                        <ContentThemeTransition />
+                    </TransitionCollection>
+                </StackPanel.Transitions>
+                
+                <!-- Players Info -->
+                <StackPanel Spacing="2">
+                    <TextBlock 
+                        Text="在线玩家"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"/>
+                    <TextBlock 
+                        Text="{x:Bind ViewModel.PlayersInfo, Mode=OneWay}"
+                        Style="{StaticResource BodyStrongTextBlockStyle}">
+                        <TextBlock.Transitions>
+                            <TransitionCollection>
+                                <ContentThemeTransition />
+                            </TransitionCollection>
+                        </TextBlock.Transitions>
+                    </TextBlock>
+                </StackPanel>
+                
+                <!-- Latency Info -->
+                <StackPanel Spacing="2">
+                    <TextBlock 
+                        Text="延迟"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"/>
+                    <TextBlock 
+                        Text="{x:Bind ViewModel.LatencyInfo, Mode=OneWay}"
+                        Style="{StaticResource BodyStrongTextBlockStyle}">
+                        <TextBlock.Transitions>
+                            <TransitionCollection>
+                                <ContentThemeTransition />
+                            </TransitionCollection>
+                        </TextBlock.Transitions>
+                    </TextBlock>
+                </StackPanel>
+                
+                <!-- Version Info -->
+                <StackPanel Spacing="2">
+                    <TextBlock 
+                        Text="版本"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"/>
+                    <TextBlock 
+                        Text="{x:Bind ViewModel.VersionInfo, Mode=OneWay}"
+                        Style="{StaticResource BodyStrongTextBlockStyle}">
+                        <TextBlock.Transitions>
+                            <TransitionCollection>
+                                <ContentThemeTransition />
+                            </TransitionCollection>
+                        </TextBlock.Transitions>
+                    </TextBlock>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Loading State -->
+            <StackPanel 
+                Grid.Row="2"
+                Orientation="Horizontal"
+                Spacing="8"
+                Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}">
+                <StackPanel.Transitions>
+                    <TransitionCollection>
+                        <EntranceThemeTransition />
+                        <ContentThemeTransition />
+                    </TransitionCollection>
+                </StackPanel.Transitions>
+                <ProgressRing IsActive="True" Width="16" Height="16"/>
+                <TextBlock 
+                    Text="正在检查服务器状态..." 
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    VerticalAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

@@ -36,6 +36,9 @@
   <ItemGroup>
     <Content Include="Assets\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <Page Remove="UserControls\ServerStatusCard.xaml" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" />
@@ -43,6 +46,7 @@
     <PackageReference Include="CommunityToolkit.WinUI.UI.Controls" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+    <PackageReference Include="MineStat" />
     <PackageReference Include="Octokit" />
     <PackageReference Include="PInvoke.User32" />
     <PackageReference Include="ProjBobcat" />
@@ -54,6 +58,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Emerald.Core\Emerald.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="UserControls\ServerStatusCard.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </None>
   </ItemGroup>
 
   <ItemGroup>

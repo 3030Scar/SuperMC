@@ -241,11 +241,117 @@
                 RowSpacing="12">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="1*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
+                <!-- Server Status Card - Inline Version -->
+                <Border 
+                    Grid.Row="0"
+                    Background="{ThemeResource LayerFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="16"
+                    Margin="0,0,0,12">
+                    <Grid RowSpacing="12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        
+                        <!-- Server Title -->
+                        <TextBlock 
+                            Grid.Row="0"
+                            Text="SuperMC 服务器"
+                            Style="{StaticResource SubtitleTextBlockStyle}"
+                            FontWeight="SemiBold"/>
+                        
+                        <!-- Status Indicator -->
+                        <StackPanel 
+                            Grid.Row="1" 
+                            Orientation="Horizontal" 
+                            Spacing="8">
+                            
+                            <Ellipse 
+                                x:Name="StatusIndicator"
+                                Width="10" 
+                                Height="10" 
+                                VerticalAlignment="Center"
+                                Fill="Gray"/>
+                            
+                            <TextBlock 
+                                x:Name="StatusText"
+                                Text="检查中..."
+                                Style="{StaticResource BodyTextBlockStyle}"
+                                VerticalAlignment="Center"/>
+                        </StackPanel>
+                        
+                        <!-- Server Info - Compact Layout -->
+                        <StackPanel 
+                            x:Name="ServerInfoPanel"
+                            Grid.Row="2"
+                            Orientation="Horizontal"
+                            Spacing="24"
+                            Visibility="Collapsed">
+                            
+                            <!-- Players Info -->
+                            <StackPanel Spacing="2">
+                                <TextBlock 
+                                    Text="在线玩家"
+                                    Foreground="{ThemeResource ApplicationSecondaryForegroundThemeBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"/>
+                                <TextBlock 
+                                    x:Name="PlayersText"
+                                    Text="-/-"
+                                    Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                            </StackPanel>
+                            
+                            <!-- Latency Info -->
+                            <StackPanel Spacing="2">
+                                <TextBlock 
+                                    Text="延迟"
+                                    Foreground="{ThemeResource ApplicationSecondaryForegroundThemeBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"/>
+                                <TextBlock 
+                                    x:Name="LatencyText"
+                                    Text="-"
+                                    Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                            </StackPanel>
+                            
+                            <!-- Version Info -->
+                            <StackPanel Spacing="2">
+                                <TextBlock 
+                                    Text="版本"
+                                    Foreground="{ThemeResource ApplicationSecondaryForegroundThemeBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"/>
+                                <TextBlock 
+                                    x:Name="VersionText"
+                                    Text="-"
+                                    Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Loading State -->
+                        <StackPanel 
+                            x:Name="LoadingPanel"
+                            Grid.Row="2"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            Visibility="Visible">
+                            <ProgressRing IsActive="True" Width="16" Height="16"/>
+                            <TextBlock 
+                                Text="正在检查服务器状态..." 
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
                 <Grid
+                    Grid.Row="1"
                     Background="{ThemeResource LayerFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
@@ -347,7 +453,7 @@
                 </Grid>
 
                 <Grid
-                    Grid.Row="1"
+                    Grid.Row="2"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Center"
                     Visibility="Visible">
@@ -360,7 +466,7 @@
                 </Grid>
 
                 <Grid
-                    Grid.Row="2"
+                    Grid.Row="3"
                     Height="60"
                     VerticalAlignment="Bottom">
                     <Grid.ColumnDefinitions>

@@ -11,6 +11,8 @@ using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
 using Windows.UI;
+using System.Threading.Tasks;
+using System;
 
 namespace Emerald;
 
@@ -156,30 +158,139 @@ public sealed partial class MainPage : Page
         Navigate(NavView.SelectedItem as SquareNavigationViewItem);
     }
 
-    private void Navigate(SquareNavigationViewItem itm)
+    private async void Navigate(SquareNavigationViewItem itm)
     {
+        var serverStatusCard = this.FindName("ServerStatusCard") as UserControls.ServerStatusCard;
+        
         switch (itm.Tag)
         {
             case "Tasks":
                 frame.Content = new Page { Content = new UserControls.NotificationListControl() };
                 (NavView.Header as NavViewHeader).HeaderText = "Tasks".Localize();
+                await HideServerStatusCardAsync(serverStatusCard);
                 break;
             case "Home":
                 NavigateOnce(typeof(GamesPage));
                 (NavView.Header as NavViewHeader).HeaderText = itm.Name;
+                await ShowServerStatusCardAsync(serverStatusCard);
                 break;
             case "Accounts":
                 NavigateOnce(typeof(AccountsPage));
                 (NavView.Header as NavViewHeader).HeaderText = itm.Name;
+                await HideServerStatusCardAsync(serverStatusCard);
                 break;
             case "Settings":
                 NavigateOnce(typeof(SettingsPage));
                 (NavView.Header as NavViewHeader).HeaderText = itm.Name;
+                await HideServerStatusCardAsync(serverStatusCard);
                 break;
             default:
+                await HideServerStatusCardAsync(serverStatusCard);
                 break;
         }
         (NavView.Header as NavViewHeader).HeaderMargin = GetNavViewHeaderMargin();
+    }
+    
+    private async Task ShowServerStatusCardAsync(UserControls.ServerStatusCard card)
+    {
+        if (card == null) return;
+        
+        // If already visible, do nothing
+        if (card.Visibility == Visibility.Visible && card.Opacity == 1.0)
+            return;
+        
+        // Ensure RenderTransform is set
+        if (card.RenderTransform == null || card.RenderTransform is not TranslateTransform)
+        {
+            card.RenderTransform = new TranslateTransform();
+        }
+        
+        var transform = (TranslateTransform)card.RenderTransform;
+        
+        // Set initial state for animation
+        card.Visibility = Visibility.Visible;
+        card.Opacity = 0;
+        transform.Y = -30;
+        
+        // Create storyboard for smooth entrance
+        var storyboard = new Storyboard();
+        
+        // Fade in animation
+        var fadeIn = new DoubleAnimation
+        {
+            From = 0,
+            To = 1,
+            Duration = new Duration(TimeSpan.FromMilliseconds(300)),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        Storyboard.SetTarget(fadeIn, card);
+        Storyboard.SetTargetProperty(fadeIn, "Opacity");
+        storyboard.Children.Add(fadeIn);
+        
+        // Slide down animation
+        var slideDown = new DoubleAnimation
+        {
+            From = -30,
+            To = 0,
+            Duration = new Duration(TimeSpan.FromMilliseconds(350)),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        Storyboard.SetTarget(slideDown, transform);
+        Storyboard.SetTargetProperty(slideDown, "Y");
+        storyboard.Children.Add(slideDown);
+        
+        storyboard.Begin();
+        await Task.Delay(350); // Wait for animation to complete
+    }
+    
+    private async Task HideServerStatusCardAsync(UserControls.ServerStatusCard card)
+    {
+        if (card == null) return;
+        
+        // If already hidden, do nothing
+        if (card.Visibility == Visibility.Collapsed)
+            return;
+        
+        // Ensure RenderTransform is set
+        if (card.RenderTransform == null || card.RenderTransform is not TranslateTransform)
+        {
+            card.RenderTransform = new TranslateTransform();
+        }
+        
+        var transform = (TranslateTransform)card.RenderTransform;
+        
+        // Create storyboard for smooth exit
+        var storyboard = new Storyboard();
+        
+        // Fade out animation
+        var fadeOut = new DoubleAnimation
+        {
+            From = card.Opacity,
+            To = 0,
+            Duration = new Duration(TimeSpan.FromMilliseconds(250)),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
+        };
+        Storyboard.SetTarget(fadeOut, card);
+        Storyboard.SetTargetProperty(fadeOut, "Opacity");
+        storyboard.Children.Add(fadeOut);
+        
+        // Slide up animation
+        var slideUp = new DoubleAnimation
+        {
+            From = transform.Y,
+            To = -30,
+            Duration = new Duration(TimeSpan.FromMilliseconds(250)),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
+        };
+        Storyboard.SetTarget(slideUp, transform);
+        Storyboard.SetTargetProperty(slideUp, "Y");
+        storyboard.Children.Add(slideUp);
+        
+        storyboard.Begin();
+        await Task.Delay(250); // Wait for animation to complete
+        
+        // Hide the card after animation
+        card.Visibility = Visibility.Collapsed;
     }
 
     private void NavigateOnce(Type type)

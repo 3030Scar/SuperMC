@@ -173,6 +173,7 @@
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools">
       <IncludeAssets>build</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="MineStat" />
     <PackageReference Include="System.Text.Json" />
   </ItemGroup>
   <ItemGroup>

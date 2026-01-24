@@ -223,6 +223,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="MineStat" />
     <PackageReference Include="System.Text.Json" />
   </ItemGroup>
 
@@ -252,6 +253,12 @@
 
   <ItemGroup>
     <Page Update="UserControls\AddGameWizardControl.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  
+  <ItemGroup>
+    <Page Update="UserControls\ServerStatusCard.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>

@@ -6,6 +6,8 @@ using Emerald.Core;
 using Emerald.WinUI.Enums;
 using Emerald.WinUI.Helpers;
 using Emerald.WinUI.Models;
+using Emerald.WinUI.Services;
+using Emerald.WinUI.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -29,6 +31,10 @@ namespace Emerald.WinUI.Views.Home
         public Process GameProcess { get; private set; }
 
         public AccountsPage AccountsPage { get; private set; }
+
+        public ServerStatusService ServerStatusService { get; private set; }
+
+        public ServerStatusViewModel ServerStatusViewModel { get; private set; }
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -78,6 +84,14 @@ namespace Emerald.WinUI.Views.Home
         public async void Initialize()
         {
             Loaded -= InitializeWhenLoad;
+            
+            // Initialize Server Status Service
+            ServerStatusService = new ServerStatusService();
+            ServerStatusViewModel = new ServerStatusViewModel(ServerStatusService);
+            
+            // Subscribe to ViewModel property changes to update UI
+            ServerStatusViewModel.PropertyChanged += ServerStatusViewModel_PropertyChanged;
+            
             MinecraftPath mcP;
             bool retryMC = true;
             while (retryMC)
@@ -459,6 +473,53 @@ namespace Emerald.WinUI.Views.Home
             s.Children.OfType<TextBlock>().ToList().ForEach(x => x.HorizontalAlignment = HorizontalAlignment.Left);
 
             NewsButton.HorizontalContentAlignment = ChangelogsButton.HorizontalContentAlignment = HorizontalAlignment.Left;
+        }
+
+        private void ServerStatusViewModel_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            // Ensure we're on the UI thread
+            if (!App.Current.MainWindow.DispatcherQueue.HasThreadAccess)
+            {
+                App.Current.MainWindow.DispatcherQueue.TryEnqueue(() => ServerStatusViewModel_PropertyChanged(sender, e));
+                return;
+            }
+
+            try
+            {
+                if (e.PropertyName == nameof(ServerStatusViewModel.IsLoading))
+                {
+                    LoadingPanel.Visibility = ServerStatusViewModel.IsLoading ? Visibility.Visible : Visibility.Collapsed;
+                }
+                else if (e.PropertyName == nameof(ServerStatusViewModel.IsOnline))
+                {
+                    ServerInfoPanel.Visibility = ServerStatusViewModel.IsOnline ? Visibility.Visible : Visibility.Collapsed;
+                }
+                else if (e.PropertyName == nameof(ServerStatusViewModel.StatusColor))
+                {
+                    StatusIndicator.Fill = ServerStatusViewModel.StatusColor;
+                }
+                else if (e.PropertyName == nameof(ServerStatusViewModel.StatusText))
+                {
+                    StatusText.Text = ServerStatusViewModel.StatusText;
+                }
+                else if (e.PropertyName == nameof(ServerStatusViewModel.PlayersInfo))
+                {
+                    PlayersText.Text = ServerStatusViewModel.PlayersInfo;
+                }
+                else if (e.PropertyName == nameof(ServerStatusViewModel.LatencyInfo))
+                {
+                    LatencyText.Text = ServerStatusViewModel.LatencyInfo;
+                }
+                else if (e.PropertyName == nameof(ServerStatusViewModel.VersionInfo))
+                {
+                    VersionText.Text = ServerStatusViewModel.VersionInfo;
+                }
+            }
+            catch (Exception ex)
+            {
+                // Silently catch any exceptions to prevent crashes
+                System.Diagnostics.Debug.WriteLine($"Error updating server status UI: {ex.Message}");
+            }
         }
     }
 }

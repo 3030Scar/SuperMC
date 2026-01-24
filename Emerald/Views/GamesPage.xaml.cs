@@ -3,6 +3,7 @@ using System.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Emerald.CoreX;
 using Emerald.ViewModels;
+using Emerald.Models;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
@@ -24,15 +25,30 @@ public sealed partial class GamesPage : Page
     public GamesPage()
     {
         ViewModel = Ioc.Default.GetService<GamesPageViewModel>();
-        ViewModel.AccountRequired += OnAccountRequired;
         DataContext = ViewModel;
         this.InitializeComponent();
+        
+        // Set up navigation callback - this is called from ViewModel when user needs to go to Accounts
+        ViewModel.NavigateToAccountsAction = NavigateToAccountsPage;
+        
+        this.Log().LogInformation("GamesPage constructor called, navigation callback set");
     }
 
     protected override async void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        
+        // Ensure navigation callback is set (in case page was recreated)
+        ViewModel.NavigateToAccountsAction = NavigateToAccountsPage;
+        this.Log().LogInformation("OnNavigatedTo: Navigation callback set");
+        
         await ViewModel.InitializeCommand.ExecuteAsync(null);
+    }
+    
+    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    {
+        base.OnNavigatedFrom(e);
+        this.Log().LogInformation("OnNavigatedFrom called");
     }
 
     private async void AddGame_Click(object sender, RoutedEventArgs e)
@@ -174,18 +190,83 @@ public sealed partial class GamesPage : Page
             _ = ViewModel.LaunchGameCommand.ExecuteAsync(game);
         }
     }
-
-    private async void OnAccountRequired(object? sender, EventArgs e)
+    
+    private void NavigateToAccountsPage()
     {
-        var result = await MessageBox.Show(
-            "NoAccount".Localize(),
-            "NoAccountDescription".Localize(),
-            Helpers.Enums.MessageBoxButtons.Custom,
-            "GoToAccounts".Localize(),
-            "Cancel".Localize());
+        try
+        {
+            this.Log().LogInformation("NavigateToAccountsPage called");
+            
+            // Get the root frame from window
+            var rootFrame = App.Current.MainWindow.Content as Frame;
+            if (rootFrame == null)
+            {
+                this.Log().LogError("Root frame not found in MainWindow.Content");
+                return;
+            }
 
-        // TODO: Implement navigation to Accounts page
-        // This would require access to the main navigation service
+            // Get MainPage from root frame
+            var mainPage = rootFrame.Content as MainPage;
+            if (mainPage == null)
+            {
+                this.Log().LogError("MainPage not found in rootFrame.Content");
+                return;
+            }
+
+            // Get the content frame
+            var frame = mainPage.FindName("frame") as Frame;
+            if (frame == null)
+            {
+                this.Log().LogError("Frame not found in MainPage");
+                return;
+            }
+
+            // Get NavView
+            var navView = mainPage.FindName("NavView") as NavigationView;
+            if (navView == null)
+            {
+                this.Log().LogError("NavView not found in MainPage");
+                return;
+            }
+
+            // Find and select the Accounts menu item
+            SquareNavigationViewItem accountsItem = null;
+            foreach (var item in navView.MenuItems)
+            {
+                if (item is SquareNavigationViewItem navItem && navItem.Tag?.ToString() == "Accounts")
+                {
+                    accountsItem = navItem;
+                    this.Log().LogInformation("Found Accounts item");
+                    break;
+                }
+            }
+
+            if (accountsItem == null)
+            {
+                this.Log().LogWarning("Accounts navigation item not found");
+                return;
+            }
+
+            // Navigate to Accounts page
+            this.Log().LogInformation("Navigating to Accounts page");
+            frame.Navigate(typeof(AccountsPage), null, new Microsoft.UI.Xaml.Media.Animation.EntranceNavigationTransitionInfo());
+            
+            // Update NavView selection and header
+            navView.SelectedItem = accountsItem;
+            (navView.Header as NavViewHeader).HeaderText = accountsItem.Name;
+            
+            // Hide server status card
+            var serverStatusCard = mainPage.FindName("ServerStatusCard") as UserControls.ServerStatusCard;
+            if (serverStatusCard != null)
+            {
+                serverStatusCard.Visibility = Visibility.Collapsed;
+                serverStatusCard.Opacity = 0;
+            }
+        }
+        catch (Exception ex)
+        {
+            this.Log().LogError(ex, "Failed to navigate to Accounts page");
+        }
     }
 
     private void RemoveGame_Click(object sender, RoutedEventArgs e)

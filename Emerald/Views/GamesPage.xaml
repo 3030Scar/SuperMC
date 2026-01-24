@@ -121,6 +121,7 @@ mc:Ignorable="d">
         <RowDefinition Height="Auto" />
         <RowDefinition Height="*" />
       </Grid.RowDefinitions>
+      
       <AutoSuggestBox
                 Grid.Row="0"
                 MaxWidth="400"
