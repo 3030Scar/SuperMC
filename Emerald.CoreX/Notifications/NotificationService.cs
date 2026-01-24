@@ -48,10 +48,24 @@ public class NotificationService : ObservableObject, INotificationService
         var notification = ActiveNotifications.FirstOrDefault(n => n.Id == id);
         if (notification != null)
         {
+            var oldProgress = notification.Progress;
+            
             notification.Title = title ?? notification.Title;
             notification.Message = message ?? notification.Message;
             notification.Progress = progress ?? notification.Progress;
             notification.IsIndeterminate = isIndeterminate ?? notification.IsIndeterminate;
+            
+            // Log significant progress changes (every 5%)
+            if (progress.HasValue)
+            {
+                var currentProgress = (int)(notification.Progress * 100);
+                var lastLoggedProgress = (int)(oldProgress * 100);
+                if (currentProgress % 5 == 0 && currentProgress != lastLoggedProgress)
+                {
+                    _logger.LogInformation("Progress Update - ID: {Id}, Progress: {Progress:F2}%, Message: {Message}", 
+                        id, notification.Progress * 100, notification.Message);
+                }
+            }
 
             _logger.LogInformation("Updated notification with ID: {Id}", id);
         }

@@ -17,6 +17,7 @@ public class NotificationViewModel : ObservableObject, IDisposable
     public string Message => _model.Message;
     public NotificationType Type => _model.Type;
     public double Progress => _model.Progress;
+    public string ProgressText => $"{(int)(_model.Progress * 100)}";
     public bool IsIndeterminate => _model.IsIndeterminate;
     public bool IsCancellable => _model.IsCancellable;
     public bool IsCompleted => _model.IsCompleted;

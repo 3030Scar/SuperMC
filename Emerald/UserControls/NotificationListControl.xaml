@@ -47,7 +47,7 @@
                   <ColumnDefinition Width="*" />
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <ProgressBar Value="{Binding Progress}" Maximum="100" IsIndeterminate="{Binding IsIndeterminate}"/>
+                <ProgressBar Value="{Binding Progress}" Maximum="1" IsIndeterminate="{Binding IsIndeterminate}"/>
 
                 <TextBlock
                   Grid.Column="1"
@@ -57,7 +57,7 @@
                   Margin="4,0,0,0"
                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                   TextWrapping="Wrap">
-                  (<Run Text="{Binding Progress}"/>%)
+                  (<Run Text="{Binding ProgressText}"/>%)
                 </TextBlock>
               </Grid>
             </StackPanel>

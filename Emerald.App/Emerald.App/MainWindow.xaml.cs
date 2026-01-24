@@ -133,7 +133,7 @@ namespace Emerald.WinUI
                     else if (e is ProgressTaskEventArgs Ptask)
                     {
                         var c = string.Join(" ", (Ptask.Name ?? "").Split(" ").Select(s => s.Localize()));
-                        var val = Ptask.Value / Ptask.MaxValue * 100;
+                        var val = (double)Ptask.Value / Ptask.MaxValue * 100.0;
                         TaskView.AddProgressTask(c, val, InfoBarSeverity.Informational, false, Ptask.ID);
                         TasksInfoBadge.Value++;
                         ShowMiniTask(c, null, InfoBarSeverity.Informational);
@@ -144,7 +144,8 @@ namespace Emerald.WinUI
                 TasksHelper.ProgressTaskEditRequested += (_, e) =>
                 {
                     TaskView.ChangeDescription(e.ID, string.Join(" ", (e.Message ?? "").Split(" ").Select(s => s.Localize())));
-                    TaskView.ChangeProgress(e.ID, e.Value);
+                    var val = (double)e.Value / e.MaxValue * 100.0;
+                    TaskView.ChangeProgress(e.ID, val);
                 };
 
                 TasksHelper.TaskCompleteRequested += (_, e) =>

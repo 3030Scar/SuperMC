@@ -77,10 +77,16 @@ public class Game
             message: $"Initializing {Version.Type} version {Version.DisplayName}",
             isIndeterminate: true);
 
+        _logger.LogInformation("=== Installation Starting ===");
+        _logger.LogInformation("Version Type: {Type}, Display Name: {DisplayName}, Based On: {BasedOn}", 
+            Version.Type, Version.DisplayName, Version.BasedOn);
+        _logger.LogInformation("Show File Progress: {ShowFileProgress}", showFileProgress);
+        _logger.LogInformation("Notification ID: {NotificationId}", not.Id);
+
         try
         {
             string? ver = await Ioc.Default.GetService<Installers.ModLoaderRouter>().RouteAndInitializeAsync(Path, Version);
-            _logger.LogInformation("Version initialization completed. Version: {Version}", ver);
+            _logger.LogInformation("Version initialization completed. Resolved Version: {Version}", ver);
 
             if (ver == null)
             {
@@ -105,7 +111,9 @@ public class Game
                 }
             }
 
-            (string Files, string bytes, double prog) prog = (string.Empty, string.Empty, 0);
+            (string Files, string bytes, double fileProgress, double byteProgress) prog = (string.Empty, string.Empty, 0, 0);
+            var lastLogTime = DateTime.MinValue;
+            var logInterval = TimeSpan.FromSeconds(1); // Log every 1 second
 
             await Launcher.InstallAsync(
                 ver,
@@ -113,12 +121,23 @@ public class Game
                 new Progress<InstallerProgressChangedEventArgs>(e =>
                 {
                     prog.Files = $"{e.Name} ({e.ProgressedTasks}/{e.TotalTasks})";
-                    prog.prog = (double)e.ProgressedTasks / e.TotalTasks * 100;
+                    prog.fileProgress = (double)e.ProgressedTasks / e.TotalTasks * 100;
 
+                    var now = DateTime.Now;
+                    if (now - lastLogTime >= logInterval)
+                    {
+                        _logger.LogInformation("File Progress: {FileProgress:F2}% - {Files}", prog.fileProgress, prog.Files);
+                        lastLogTime = now;
+                    }
+
+                    // When showing file progress, use byte progress for the overall progress bar
+                    // because file progress updates too infrequently
+                    var displayProgress = prog.byteProgress > 0 ? prog.byteProgress : prog.fileProgress;
+                    
                     _notify.Update(
                         not.Id,
                         message: $"{prog.Files}\n{prog.bytes}",
-                        progress: prog.prog / 100.0,
+                        progress: displayProgress / 100.0,
                         isIndeterminate: false
                     );
                 }) : null,
@@ -126,16 +145,25 @@ public class Game
                 {
                     prog.bytes = $"{e.ProgressedBytes / 1048576.0:F2} MB / {e.TotalBytes / 1048576.0:F2} MB";
                     
-                    // Calculate overall progress from byte progress if file progress is not available
-                    if (!showFileProgress && e.TotalBytes > 0)
+                    // ALWAYS calculate byte progress regardless of showFileProgress
+                    if (e.TotalBytes > 0)
                     {
-                        prog.prog = (double)e.ProgressedBytes / e.TotalBytes * 100;
+                        prog.byteProgress = (double)e.ProgressedBytes / e.TotalBytes * 100;
                     }
 
+                    var now = DateTime.Now;
+                    if (now - lastLogTime >= logInterval)
+                    {
+                        _logger.LogInformation("Byte Progress: {ByteProgress:F2}% - {Bytes} - File: {Files}", 
+                            prog.byteProgress, prog.bytes, prog.Files);
+                        lastLogTime = now;
+                    }
+
+                    // Use byte progress as the primary progress indicator
                     _notify.Update(
                         not.Id,
                         message: showFileProgress ? $"{prog.Files}\n{prog.bytes}" : prog.bytes,
-                        progress: prog.prog / 100.0,
+                        progress: prog.byteProgress / 100.0,
                         isIndeterminate: false
                     );
                 }),

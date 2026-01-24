@@ -1,4 +1,4 @@
-﻿using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using System;
@@ -25,7 +25,7 @@ namespace Emerald.WinUI.UserControls
                 txtEmpty.Visibility = Tasks.Any() ? Visibility.Collapsed : Visibility.Visible;
             lv.ItemsSource = Tasks;
         }
-        public int AddProgressTask(string content, int progress = 0, InfoBarSeverity severity = InfoBarSeverity.Informational, bool IsIndeterminate = false, object UniqueThings = null, ObservableCollection<UIElement> customCOntrols = null)
+        public int AddProgressTask(string content, double progress = 0, InfoBarSeverity severity = InfoBarSeverity.Informational, bool IsIndeterminate = false, object UniqueThings = null, ObservableCollection<UIElement> customCOntrols = null)
         {
             var l = new Models.ProgressTask(content, DateTime.Now, lastID, progress, severity, IsIndeterminate, customCOntrols);
             lastID++;
@@ -99,7 +99,7 @@ namespace Emerald.WinUI.UserControls
                 return false;
             }
         }
-        public bool ChangeProgress(int ID, int progress)
+        public bool ChangeProgress(int ID, double progress)
         {
             try
             {

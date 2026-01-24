@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Emerald.WinUI.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -45,17 +45,21 @@ namespace Emerald.WinUI.Models
     public partial class ProgressTask : Task
     {
         [ObservableProperty]
-        private int _Progress;
+        private double _Progress;
 
         [ObservableProperty]
         private bool _IsIndeterminate;
+
+        public string ProgressText => $"{(int)Progress}%";
+
+        public bool HasDescription() => !Description.IsNullEmptyOrWhiteSpace();
 
         public Visibility ProgressVisibility => RemoveButtonVisibility == Visibility.Visible ? Visibility.Collapsed : (Progress != 100 || IsIndeterminate ? Visibility.Visible : Visibility.Collapsed);
 
         public Visibility ProgressTextVisibility => !IsIndeterminate ? Visibility.Visible : Visibility.Collapsed;
 
-        public Visibility IconVisibility => RemoveButtonVisibility == Visibility.Visible || ProgressVisibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
-        public ProgressTask(string content, DateTime time, int iD, int progress = 0, InfoBarSeverity severity = InfoBarSeverity.Informational, bool isIndeterminate = false, ObservableCollection<UIElement> customCOntrols = null) : base(content, time, iD, severity, customCOntrols)
+        public new Visibility IconVisibility => RemoveButtonVisibility == Visibility.Visible || ProgressVisibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+        public ProgressTask(string content, DateTime time, int iD, double progress = 0, InfoBarSeverity severity = InfoBarSeverity.Informational, bool isIndeterminate = false, ObservableCollection<UIElement> customCOntrols = null) : base(content, time, iD, severity, customCOntrols)
         {
             IsIndeterminate = isIndeterminate;
             Progress = progress;

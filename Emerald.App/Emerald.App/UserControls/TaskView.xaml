@@ -157,7 +157,7 @@
                                             VerticalAlignment="Center"
                                             BorderBrush="Transparent"
                                             Click="btnRemoveTask_Click"
-                                            Visibility="{x:Bind RemoveButtonVisibility}">
+                                            Visibility="{x:Bind RemoveButtonVisibility, Mode=OneWay}">
                                             <Grid>
                                                 <FontIcon Glyph="&#xEDAE;" />
                                             </Grid>
@@ -168,24 +168,23 @@
                                             HorizontalAlignment="Right"
                                             VerticalAlignment="Center"
                                             Glyph="{x:Bind Severity, Converter={StaticResource SevertyToGlyph}}"
-                                            Visibility="{x:Bind IconVisibility}" />
+                                            Visibility="{x:Bind IconVisibility, Mode=OneWay}" />
                                         <Grid
                                             Grid.Column="1"
                                             Margin="15,0"
-                                            Visibility="{x:Bind ProgressVisibility}">
+                                            Visibility="{x:Bind ProgressVisibility, Mode=OneWay}">
                                             <TextBlock
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
                                                 FontSize="13"
+                                                Text="{x:Bind ProgressText, Mode=OneWay}"
                                                 Foreground="{ThemeResource ApplicationSecondaryForegroundThemeBrush}"
-                                                Visibility="{x:Bind ProgressTextVisibility}">
-                                                <Run Text="{x:Bind Progress}" />
-                                                %</TextBlock>
+                                                Visibility="{x:Bind ProgressTextVisibility, Mode=OneWay}" />
                                             <ProgressRing
                                                 Width="35"
                                                 Height="35"
-                                                IsIndeterminate="{x:Bind IsIndeterminate}"
-                                                Value="{x:Bind Progress}" />
+                                                IsIndeterminate="{x:Bind IsIndeterminate, Mode=OneWay}"
+                                                Value="{x:Bind Progress, Mode=OneWay}" />
                                         </Grid>
                                     </Grid>
                                 </SwipeControl>
@@ -288,7 +287,7 @@
                                             VerticalAlignment="Center"
                                             BorderBrush="Transparent"
                                             Click="btnRemoveTask_Click"
-                                            Visibility="{x:Bind RemoveButtonVisibility}">
+                                            Visibility="{x:Bind RemoveButtonVisibility, Mode=OneWay}">
                                             <Grid>
                                                 <FontIcon Glyph="&#xEDAE;" />
                                             </Grid>
@@ -299,7 +298,7 @@
                                             HorizontalAlignment="Right"
                                             VerticalAlignment="Center"
                                             Glyph="{x:Bind Severity, Converter={StaticResource SevertyToGlyph}}"
-                                            Visibility="{x:Bind IconVisibility}" />
+                                            Visibility="{x:Bind IconVisibility, Mode=OneWay}" />
                                     </Grid>
                                 </SwipeControl>
                             </Grid>
