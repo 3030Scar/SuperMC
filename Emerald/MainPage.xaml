@@ -128,8 +128,9 @@
     
     <!-- Toast Notification Container -->
     <Grid x:Name="ToastContainer" 
-          IsHitTestVisible="False"
-          Margin="0,48,0,0">
+          Margin="0,48,0,0"
+          HorizontalAlignment="Right"
+          VerticalAlignment="Bottom">
       <!-- Toasts will be added here dynamically -->
     </Grid>
   </Grid>
