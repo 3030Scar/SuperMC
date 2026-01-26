@@ -228,6 +228,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Page Update="UserControls\ServerStatusCard.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <None Update="Views\Settings\JavaPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </None>
@@ -257,12 +260,6 @@
     </Page>
   </ItemGroup>
   
-  <ItemGroup>
-    <Page Update="UserControls\ServerStatusCard.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-  </ItemGroup>
-
   <ItemGroup>
   <None Update="MsalClientID.txt">
     <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

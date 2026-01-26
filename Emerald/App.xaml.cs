@@ -67,6 +67,9 @@ public partial class App : Application
         //Server Status
         services.AddSingleton<Services.ServerStatusService>();
         
+        //Server Game Service (Download & Sync)
+        services.AddSingleton<CoreX.Services.ServerGame.ServerGameService>();
+        
         //Notifications
         services.AddSingleton<CoreX.Notifications.INotificationService, CoreX.Notifications.NotificationService>();
 
