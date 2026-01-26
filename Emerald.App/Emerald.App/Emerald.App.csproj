@@ -51,6 +51,7 @@
     <PackageReference Include="PInvoke.User32" />
     <PackageReference Include="ProjBobcat" />
     <PackageReference Include="System.Text.Json" />
+    <PackageReference Include="Velopack" />
     <PackageReference Include="WinUIEx" />
     <PackageReference Include="XboxAuthNet.Game.Msal" />
     <Manifest Include="$(ApplicationManifest)" />

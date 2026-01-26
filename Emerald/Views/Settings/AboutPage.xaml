@@ -25,6 +25,15 @@
                 <LineBreak/>
                 <Run Text="一款使用 C# 与现代 .NET 技术打造的快速《我的世界》启动器，为 SuperMC 服务器玩家打造省心且舒适的游戏环境。"/>
       </TextBlock>
+          
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <FontIcon Glyph="&#xE774;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+        <HyperlinkButton 
+        NavigateUri="https://github.com/3030Scar/SuperMC"
+        Padding="0,0,0,0">
+          <TextBlock Text="查看我们的开源代码"/>
+        </HyperlinkButton>
+      </StackPanel>
 
       <!-- Version Information -->
             <StackPanel Spacing="8">
@@ -68,6 +77,68 @@
                         <TextBlock Text="{helpers:Localize KeyName=OpenFolder}"/>
                     </StackPanel>
                 </Button>
+            </StackPanel>
+
+            <!-- Update Section -->
+            <StackPanel Spacing="12" Margin="0,16,0,0">
+                <Border 
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="16">
+                    <StackPanel Spacing="12">
+                        <TextBlock
+                            Text="{helpers:Localize KeyName=Updates}"
+                            Style="{StaticResource SubtitleTextBlockStyle}"
+                            FontWeight="SemiBold"/>
+                        
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Button 
+                                x:Name="btnCheckUpdate"
+                                Click="CheckUpdate_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE895;" FontSize="16"/>
+                                    <TextBlock Text="{helpers:Localize KeyName=CheckForUpdates}"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        
+                        <!-- Update Status -->
+                        <StackPanel x:Name="UpdateStatusPanel" Visibility="Collapsed" Spacing="8">
+                            <TextBlock 
+                                x:Name="txtUpdateStatus"
+                                TextWrapping="Wrap"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            
+                            <ProgressBar 
+                                x:Name="UpdateProgressBar"
+                                Visibility="Collapsed"
+                                Minimum="0"
+                                Maximum="100"/>
+                            
+                            <Button 
+                                x:Name="btnDownloadUpdate"
+                                Visibility="Collapsed"
+                                Click="DownloadUpdate_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE896;" FontSize="16"/>
+                                    <TextBlock Text="{helpers:Localize KeyName=DownloadUpdate}"/>
+                                </StackPanel>
+                            </Button>
+                            
+                            <Button 
+                                x:Name="btnInstallUpdate"
+                                Visibility="Collapsed"
+                                Click="InstallUpdate_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE777;" FontSize="16"/>
+                                    <TextBlock Text="{helpers:Localize KeyName=InstallAndRestart}"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
             </StackPanel>
 
             <!-- Project Declaration -->

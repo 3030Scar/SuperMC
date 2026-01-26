@@ -64,6 +64,9 @@ public partial class App : Application
         services.AddSingleton<Services.SettingsService>();
         services.AddSingleton<Services.IBaseSettingsService, Services.BaseSettingsService>();
         
+        //Update Service
+        services.AddSingleton<Services.UpdateService>();
+        
         //Server Status
         services.AddSingleton<Services.ServerStatusService>();
         
@@ -206,6 +209,9 @@ public partial class App : Application
         
         this.Log().LogInformation("AccountService initialization completed");
 
+        // Initialize UpdateService and check for updates at startup
+        InitializeUpdateService();
+
         // Do not repeat app initialization when the Window already has content,
         // just ensure that the window is active
         if (MainWindow.Content is not Frame rootFrame)
@@ -234,6 +240,73 @@ public partial class App : Application
     {
         //save settings,
         SS.SaveData();
+    }
+
+    private async void InitializeUpdateService()
+    {
+        try
+        {
+            var updateService = Ioc.Default.GetService<Services.UpdateService>();
+            if (updateService == null)
+            {
+                this.Log().LogWarning("UpdateService not available");
+                return;
+            }
+
+            updateService.Initialize();
+            this.Log().LogInformation("UpdateService initialized");
+
+            // Check for updates at startup if enabled
+            if (SS.Settings.App.Updates.CheckAtStartup)
+            {
+                this.Log().LogInformation("Checking for updates at startup");
+                var result = await updateService.CheckForUpdatesAsync(SS.Settings.App.Updates.IncludePreReleases);
+
+                if (result.UpdateAvailable && !string.IsNullOrEmpty(result.NewVersion))
+                {
+                    this.Log().LogInformation("Update available: {NewVersion}", result.NewVersion);
+                    
+                    // Show update notification to user
+                    MainWindow.DispatcherQueue.TryEnqueue(async () =>
+                    {
+                        var dialogResult = await MessageBox.Show(
+                            "UpdateAvailable".Localize(),
+                            string.Format("NewVersionAvailable".Localize(), result.NewVersion),
+                            Helpers.Enums.MessageBoxButtons.YesNo);
+
+                        if (dialogResult == Helpers.Enums.MessageBoxResults.Yes)
+                        {
+                            // Download and apply update
+                            var downloadSuccess = await updateService.DownloadUpdateAsync();
+                            if (downloadSuccess)
+                            {
+                                var restartResult = await MessageBox.Show(
+                                    "UpdateReady".Localize(),
+                                    "RestartToApplyUpdate".Localize(),
+                                    Helpers.Enums.MessageBoxButtons.YesNo);
+
+                                if (restartResult == Helpers.Enums.MessageBoxResults.Yes)
+                                {
+                                    updateService.ApplyUpdateAndRestart();
+                                }
+                            }
+                        }
+                    });
+                }
+                else if (result.HasError)
+                {
+                    this.Log().LogWarning("Update check failed: {Error}", result.ErrorMessage);
+                }
+                else
+                {
+                    this.Log().LogInformation("Application is up to date");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            this.Log().LogError(ex, "Failed to initialize UpdateService");
+        }
     }
 
     /// <summary>

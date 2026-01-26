@@ -56,6 +56,7 @@
     <PackageReference Include="Newtonsoft.Json" />
     <PackageReference Include="RestSharp" />
     <PackageReference Include="System.Text.Json" />
+    <PackageReference Include="Velopack" />
     <PackageReference Include="XboxAuthNet.Game.Msal" />
   </ItemGroup>
 </Project>
