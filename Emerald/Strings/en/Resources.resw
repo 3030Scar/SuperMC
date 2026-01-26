@@ -984,7 +984,7 @@
   <data name="SigningIn" xml:space="preserve">
     <value>Waiting for Signing In</value>
   </data>
-    <data name="Dismiss" xml:space="preserve">
+  <data name="Dismiss" xml:space="preserve">
     <value>Dismiss</value>
   </data>
   <data name="Stop" xml:space="preserve">
@@ -992,5 +992,20 @@
   </data>
   <data name="Info" xml:space="preserve">
     <value>Info</value>
+  </data>
+  <data name="AutoMemory" xml:space="preserve">
+    <value>Atuo Memory</value>
+  </data>
+  <data name="AutoMemoryDescription" xml:space="preserve">
+    <value>Allow the system to automatically set the parameters based on your available memory</value>
+  </data>
+  <data name="ManualRAM" xml:space="preserve">
+    <value>Manual RAM</value>
+  </data>
+  <data name="ManualRAMDescription" xml:space="preserve">
+    <value>You set the game memory yourself</value>
+  </data>
+  <data name="Auto" xml:space="preserve">
+    <value>Auto</value>
   </data>
 </root>

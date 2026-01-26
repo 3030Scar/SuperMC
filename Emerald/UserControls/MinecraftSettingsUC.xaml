@@ -1,4 +1,5 @@
-﻿<UserControl
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl
     x:Class="Emerald.UserControls.MinecraftSettingsUC"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -6,14 +7,14 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d" xmlns:helpers="using:Emerald.Helpers"
-   xmlns:cn="using:CommunityToolkit.WinUI.Controls"
+    xmlns:cn="using:CommunityToolkit.WinUI.Controls"
     xmlns:conv="using:Emerald.Helpers.Converters"
     d:DesignHeight="300"
     d:DesignWidth="400">
 
-
   <UserControl.Resources>
     <conv:BoolToVisibility x:Key="BoolToVis" />
+    <conv:InverseBoolConverter x:Key="InverseBool" />
   </UserControl.Resources>
 
   <Grid>
@@ -22,7 +23,7 @@
         <TextBlock FontWeight="SemiBold" Text="{helpers:Localize KeyName=GeneralSettings}" />
         <cn:SettingsCard
           x:Name="MCPath"
-          HeaderIcon="{helpers:FontIcon Glyph=}"
+          HeaderIcon="{helpers:FontIcon Glyph=&#xE8B7;}"
           Header="{helpers:Localize KeyName=MinecraftPath}"
           Description="{helpers:Localize KeyName=MinecraftPathDescription}">
           <DropDownButton
@@ -48,34 +49,56 @@
             </DropDownButton.Flyout>
           </DropDownButton>
         </cn:SettingsCard>
-        <cn:SettingsCard
-          HeaderIcon="{helpers:FontIcon Glyph=}"
+        <cn:SettingsExpander
+          HeaderIcon="{helpers:FontIcon Glyph=&#xE950;}"
           Header="{helpers:Localize KeyName=RAM}"
           Description="{helpers:Localize KeyName=RAMDescription}">
-          <StackPanel
-            Orientation="Horizontal"
-            Spacing="5">
-            <TextBlock
-              x:Name="txtRam"
-              VerticalAlignment="Center">
-              <Run
-                Text="{x:Bind GameSettings.MaxRAMinGB, Mode=OneWay}" />
-                                GB</TextBlock>
-            <RepeatButton
-              Padding="5"
-              Click="btnRamPlus_Click"
-              Content="{helpers:FontIcon Glyph=}"
-              FontWeight="SemiBold" />
-            <RepeatButton
-              Padding="5"
-              Click="btnRamMinus_Click"
-              Content="{helpers:FontIcon Glyph=}"
-              FontWeight="SemiBold" />
-          </StackPanel>
-        </cn:SettingsCard>
+          <cn:SettingsExpander.Content>
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <TextBlock VerticalAlignment="Center">
+                <Run Text="{x:Bind GameSettings.MaxRAMinGB, Mode=OneWay}" /> GB
+              </TextBlock>
+              <TextBlock 
+                VerticalAlignment="Center" 
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Visibility="{x:Bind GameSettings.UseAutoMemory, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                Text="{helpers:Localize KeyName=Auto}" />
+            </StackPanel>
+          </cn:SettingsExpander.Content>
+          <cn:SettingsExpander.Items>
+            <cn:SettingsCard
+              Header="{helpers:Localize KeyName=AutoMemory}"
+              Description="{helpers:Localize KeyName=AutoMemoryDescription}">
+              <ToggleSwitch
+                IsOn="{x:Bind GameSettings.UseAutoMemory, Mode=TwoWay}"
+                OffContent="{helpers:Localize KeyName=No}"
+                OnContent="{helpers:Localize KeyName=Yes}" />
+            </cn:SettingsCard>
+            <cn:SettingsCard
+              Header="{helpers:Localize KeyName=ManualRAM}"
+              Description="{helpers:Localize KeyName=ManualRAMDescription}"
+              IsEnabled="{x:Bind GameSettings.UseAutoMemory, Mode=OneWay, Converter={StaticResource InverseBool}}">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock x:Name="txtRam" VerticalAlignment="Center">
+                  <Run Text="{x:Bind GameSettings.MaxRAMinGB, Mode=OneWay}" /> GB
+                </TextBlock>
+                <RepeatButton
+                  Padding="5"
+                  Click="btnRamPlus_Click"
+                  Content="{helpers:FontIcon Glyph=&#xE710;}"
+                  FontWeight="SemiBold" />
+                <RepeatButton
+                  Padding="5"
+                  Click="btnRamMinus_Click"
+                  Content="{helpers:FontIcon Glyph=&#xE738;}"
+                  FontWeight="SemiBold" />
+              </StackPanel>
+            </cn:SettingsCard>
+          </cn:SettingsExpander.Items>
+        </cn:SettingsExpander>
         <cn:SettingsExpander
           Header="{helpers:Localize KeyName=DownloadSettings}"
-          HeaderIcon="{helpers:FontIcon Glyph=}"
+          HeaderIcon="{helpers:FontIcon Glyph=&#xE896;}"
           Description="{helpers:Localize KeyName=DownloadSettingsDescription}">
           <cn:SettingsExpander.Items>
             <cn:SettingsCard
@@ -95,22 +118,21 @@
           Visibility="{x:Bind ShowMainSettings, Mode=OneWay, Converter={StaticResource BoolToVis}}"
           Header="{helpers:Localize KeyName=AutoLogin}"
           Description="{helpers:Localize KeyName=AutoLoginDescription}"
-          HeaderIcon="{helpers:FontIcon Glyph=}">
+          HeaderIcon="{helpers:FontIcon Glyph=&#xE77B;}">
           <ToggleSwitch
             IsOn="{x:Bind SS.Settings.App.AutoLogin, Mode=TwoWay}"
             OffContent="{helpers:Localize KeyName=No}"
             OnContent="{helpers:Localize KeyName=Yes}" />
         </cn:SettingsCard>
       </StackPanel>
-      <StackPanel
-        Spacing="4">
+      <StackPanel Spacing="4">
         <TextBlock
           FontWeight="SemiBold"
           Text="{helpers:Localize KeyName=AdvancedMinecraftSettings}" />
         <cn:SettingsCard
           Header="{helpers:Localize KeyName=MCasAdmin}"
           Description="{helpers:Localize KeyName=MCasAdminDescription}"
-          HeaderIcon="{helpers:FontIcon Glyph=}">
+          HeaderIcon="{helpers:FontIcon Glyph=&#xE7EF;}">
           <ToggleSwitch
             IsOn="{x:Bind GameSettings.IsAdmin, Mode=TwoWay}"
             OffContent="{helpers:Localize KeyName=No}"
@@ -121,7 +143,7 @@
           Header="{helpers:Localize KeyName=GameLogs}"
           Visibility="{x:Bind ShowMainSettings, Mode=OneWay, Converter={StaticResource BoolToVis}}"
           Description="{helpers:Localize KeyName=GameLogsDescription}"
-          HeaderIcon="{helpers:FontIcon Glyph=}">
+          HeaderIcon="{helpers:FontIcon Glyph=&#xE756;}">
           <ToggleSwitch
             IsOn="{x:Bind SS.Settings.Minecraft.JVM.GameLogs, Mode=TwoWay}"
             OffContent="{helpers:Localize KeyName=No}"
@@ -130,7 +152,7 @@
         <cn:SettingsExpander
           Header="{helpers:Localize KeyName=MCWindowsSize}"
           Description="{helpers:Localize KeyName=MCWindowsSizeDescription}"
-          HeaderIcon="{helpers:FontIcon Glyph=}">
+          HeaderIcon="{helpers:FontIcon Glyph=&#xE740;}">
           <cn:SettingsExpander.Content>
             <TextBlock
               Text="{x:Bind GameSettings.ScreenSizeStatus, Mode=OneWay}" />
@@ -166,7 +188,7 @@
         <cn:SettingsExpander
           Header="{helpers:Localize KeyName=JVMArgs}"
           Description="{helpers:Localize KeyName=JVMArgsDescription}"
-          HeaderIcon="{helpers:FontIcon Glyph=}">
+          HeaderIcon="{helpers:FontIcon Glyph=&#xE756;}">
           <cn:SettingsExpander.ItemsHeader>
             <Grid
               Padding="12"

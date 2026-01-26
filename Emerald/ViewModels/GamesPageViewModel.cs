@@ -414,7 +414,31 @@ public partial class GamesPageViewModel : ObservableObject
                 return;
             }
 
-            _logger.LogInformation("Account authenticated, building process for version: {Version}", game.Version.BasedOn);
+            _logger.LogInformation("Account authenticated, resolving full version name for type: {Type}", game.Version.Type);
+
+            // For mod loaders (Forge, Fabric, etc.), we need to get the full version name
+            // e.g., "1.20.1-forge-47.4.16" instead of just "1.20.1"
+            string versionToLaunch;
+            if (game.Version.Type == CoreX.Versions.Type.Vanilla)
+            {
+                versionToLaunch = game.Version.BasedOn;
+                _logger.LogInformation("Using vanilla version: {Version}", versionToLaunch);
+            }
+            else
+            {
+                // Use ModLoaderRouter to get/install the correct mod loader version
+                versionToLaunch = await _modLoaderRouter.RouteAndInitializeAsync(game.Path, game.Version);
+                
+                if (string.IsNullOrEmpty(versionToLaunch))
+                {
+                    _logger.LogError("Failed to resolve mod loader version for {Type} {BasedOn}", game.Version.Type, game.Version.BasedOn);
+                    _notificationService.Error("VersionResolutionError", 
+                        $"Failed to resolve {game.Version.Type} version. Please try installing the game first.");
+                    return;
+                }
+                
+                _logger.LogInformation("Resolved {Type} version to: {Version}", game.Version.Type, versionToLaunch);
+            }
 
             // Set the Java path in game options if we found a specific one
             if (!string.IsNullOrEmpty(javaPath) && File.Exists(javaPath))
@@ -423,8 +447,9 @@ public partial class GamesPageViewModel : ObservableObject
                 _logger.LogInformation("Set custom Java path: {Path}", javaPath);
             }
 
-            // Build and start process
-            var process = await game.BuildProcess(game.Version.BasedOn, session);
+            // Build and start process with the correct version name
+            _logger.LogInformation("Building process for resolved version: {Version}", versionToLaunch);
+            var process = await game.BuildProcess(versionToLaunch, session);
             if (process == null)
             {
                 _logger.LogError("Failed to build process - process is null");

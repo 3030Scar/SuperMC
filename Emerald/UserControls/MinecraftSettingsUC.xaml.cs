@@ -140,6 +140,12 @@ public sealed partial class MinecraftSettingsUC : UserControl
 
     private void AdjustRam(int delta)
     {
+        // When manually adjusting RAM, disable auto memory
+        if (GameSettings.UseAutoMemory)
+        {
+            GameSettings.UseAutoMemory = false;
+        }
+        
         int newValue = GameSettings.MaximumRamMb + delta;
 
         GameSettings.MaximumRamMb = Math.Clamp(
@@ -149,8 +155,8 @@ public sealed partial class MinecraftSettingsUC : UserControl
         );
     }
 
-    private void btnRamPlus_Click(object sender, RoutedEventArgs e) => AdjustRam(64);
-    private void btnRamMinus_Click(object sender, RoutedEventArgs e) => AdjustRam(-64);
+    private void btnRamPlus_Click(object sender, RoutedEventArgs e) => AdjustRam(256);
+    private void btnRamMinus_Click(object sender, RoutedEventArgs e) => AdjustRam(-256);
 
     private void btnAutoRAM_Click(object sender, RoutedEventArgs e)
     {

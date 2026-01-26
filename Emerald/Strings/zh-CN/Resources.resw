@@ -984,7 +984,7 @@
   <data name="SigningIn" xml:space="preserve">
     <value>正在等待浏览器登录，期间请勿进行其他操作</value>
   </data>
-    <data name="Dismiss" xml:space="preserve">
+  <data name="Dismiss" xml:space="preserve">
     <value>关闭</value>
   </data>
   <data name="Stop" xml:space="preserve">
@@ -992,5 +992,20 @@
   </data>
   <data name="Info" xml:space="preserve">
     <value>信息</value>
+  </data>
+  <data name="AutoMemory" xml:space="preserve">
+    <value>动态分配内存</value>
+  </data>
+  <data name="AutoMemoryDescription" xml:space="preserve">
+    <value>允许系统根据您的空闲内存自动设定</value>
+  </data>
+  <data name="ManualRAM" xml:space="preserve">
+    <value>手动设置内存</value>
+  </data>
+  <data name="ManualRAMDescription" xml:space="preserve">
+    <value>您亲自设置游戏内存</value>
+  </data>
+  <data name="Auto" xml:space="preserve">
+    <value>自动</value>
   </data>
 </root>

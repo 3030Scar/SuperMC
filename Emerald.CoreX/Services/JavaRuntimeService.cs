@@ -447,24 +447,62 @@ public class JavaRuntimeService : IJavaRuntimeService
                 return null;
 
             // Look for Java in runtime folder structure
-            // CmlLib downloads to: runtime/java-runtime-<arch>/java-runtime-<version>/<os>/jre/bin/java.exe
+            // CmlLib downloads to: runtime/<os>-<arch>/<runtime-name>/bin/java.exe
             var arch = Environment.Is64BitOperatingSystem ? "x64" : "x86";
             var os = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "windows" : "linux";
 
-            var possiblePaths = new[]
+            // Map Java version to runtime name (prioritize matching the required version)
+            var runtimeNames = javaVersion switch
             {
-                Path.Combine(runtimeFolder, os + "-" + arch, $"jre-legacy", "bin", "java.exe"), // For Java 8
-                Path.Combine(runtimeFolder, os + "-" + arch, $"java-runtime-gamma", "bin", "java.exe"), // For Java 17
-                Path.Combine(runtimeFolder, os + "-" + arch, $"java-runtime-beta", "bin", "java.exe"), // For Java 17
-                Path.Combine(runtimeFolder, os + "-" + arch, $"java-runtime-alpha", "bin", "java.exe") // For Java 16
+                17 => new[] { "java-runtime-gamma", "java-runtime-beta" }, // Java 17
+                16 => new[] { "java-runtime-alpha" }, // Java 16
+                8 => new[] { "jre-legacy" }, // Java 8
+                _ => new[] { "jre-legacy", "java-runtime-gamma", "java-runtime-beta", "java-runtime-alpha" }
             };
 
-            foreach (var path in possiblePaths)
+            // Check for the specific Java version required first
+            foreach (var runtimeName in runtimeNames)
+            {
+                var javaExe = Path.Combine(runtimeFolder, os + "-" + arch, runtimeName, "bin", "java.exe");
+                if (File.Exists(javaExe))
+                {
+                    _logger.LogDebug("Found runtime Java: {Path}", javaExe);
+                    
+                    // Verify the Java version matches
+                    var actualVersion = GetJavaVersion(javaExe);
+                    if (actualVersion >= javaVersion)
+                    {
+                        _logger.LogInformation("Runtime Java at {Path} has version {Version} (required: {Required})", 
+                            javaExe, actualVersion, javaVersion);
+                        return javaExe;
+                    }
+                    else
+                    {
+                        _logger.LogWarning("Runtime Java at {Path} has version {Version} but requires {Required}", 
+                            javaExe, actualVersion, javaVersion);
+                    }
+                }
+            }
+            
+            // Fallback: check all possible runtime paths if we didn't find a suitable one
+            var allPossiblePaths = new[]
+            {
+                Path.Combine(runtimeFolder, os + "-" + arch, "java-runtime-gamma", "bin", "java.exe"), // Java 17
+                Path.Combine(runtimeFolder, os + "-" + arch, "java-runtime-beta", "bin", "java.exe"), // Java 17
+                Path.Combine(runtimeFolder, os + "-" + arch, "java-runtime-alpha", "bin", "java.exe"), // Java 16
+                Path.Combine(runtimeFolder, os + "-" + arch, "jre-legacy", "bin", "java.exe") // Java 8
+            };
+
+            foreach (var path in allPossiblePaths)
             {
                 if (File.Exists(path))
                 {
-                    _logger.LogDebug("Found runtime Java: {Path}", path);
-                    return path;
+                    var actualVersion = GetJavaVersion(path);
+                    if (actualVersion >= javaVersion)
+                    {
+                        _logger.LogInformation("Found suitable Java (fallback): {Path} with version {Version}", path, actualVersion);
+                        return path;
+                    }
                 }
             }
         }
